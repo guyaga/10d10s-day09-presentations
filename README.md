@@ -30,7 +30,8 @@ What used to take days or weeks of nudging text boxes and hunting for images now
 |---|---|
 | **A marketer's mind first** | Before any design it defines who's in the room, what they must decide and the one ask at the end. Every slide has to move the decision forward. |
 | **Industry-standard design** | Every layout is built on a 12-column grid with a fixed type scale, real hierarchy and contrast checked to 4.5:1. Professional design rules, not AI slop. No templates. |
-| **20 slide types, 3 design directions** | Cover, statement, KPIs, process, timeline, comparison, real-data charts, pricing, gallery, case study, long-form text, FAQ and more. Bold, editorial or soft. No two decks look alike. |
+| **31 slide types, 54 layouts, 3 design directions** | Cover, statement, KPIs, process, timeline, comparison, real-data charts, pricing, gallery, case study, long-form text, FAQ, native tables, funnels, 2x2 matrix / SWOT, org charts, roadmaps, product in a laptop or phone, testimonials, logo walls, before/after, pyramids and video. Bold, editorial or soft. No two decks look alike. |
+| **Video inside the slides** | Looping cinematic backgrounds and product clips that play automatically in PowerPoint: AI video from your Kling, Seedance or Higgsfield skills, motion graphics from Motion Studio, or your own footage. |
 | **Your brand, straight from your website** | Colours, fonts and logo pulled from your site (or a brand file), applied to every slide. |
 | **Real Hebrew** | The whole layout mirrors: steps read from the right, ₪ on the correct side, charts and legends right to left, English words in the right order inside Hebrew lines. |
 | **Every slide checked** | Each slide is rendered and inspected before you get the file: text that doesn't fit, weak contrast, orphan words and broken layouts are fixed on the way. |
@@ -106,13 +107,13 @@ click-by-click animation, dark and cinematic. Generate a consistent set of image
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The skill: the full workflow Claude follows |
-| `engine/deck.py` | The layout engine: 20 slide types, grid, type scale, RTL, contrast, charts |
+| `engine/deck.py` | The layout engine: 31 slide types, 54 layouts, grid, type scale, RTL, contrast, charts, tables, video |
 | `engine/motion.py` | Native PowerPoint animation and transitions |
 | `engine/preview.py` | Build + render + contact sheet + checks |
 | `engine/doctor.py` · `engine/install_fonts.py` | Setup check and clean font installs |
 | `references/` | Design rules, slide types and limits, storylines, pitch craft |
 | `brands/` | Example brand files (including Sparta) |
-| `examples/` | Complete decks to learn from and rebuild: corporate, Hebrew, launch, board review, real estate, media kit, webinar, a long-form guide, and English/Hebrew twins |
+| `examples/` | Complete decks to learn from and rebuild: corporate, Hebrew, launch, board review, real estate, media kit, webinar, a long-form guide, English/Hebrew twins, and two decks that use every new slide type and video |
 
 Rebuild any example: `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`
 
@@ -136,7 +137,8 @@ Rebuild any example: `python engine/preview.py examples/<name>/deck.json example
 
 - **חושב כמו איש שיווק:** קודם מי בחדר, מה הם צריכים להחליט ומה הבקשה בסוף. רק אחר כך שקפים.
 - **עיצוב ברמה של תעשייה, לא AI גנרי:** גריד של 12 עמודות, סקאלת טיפוגרפיה קבועה, ניגודיות נבדקת. בלי תבניות.
-- **במותג שלכם, ישר מהאתר.** עשרים סוגי שקפים ושלושה כיווני עיצוב, ואף מצגת לא נראית כמו השנייה.
+- **במותג שלכם, ישר מהאתר.** 31 סוגי שקפים, 54 פריסות ושלושה כיווני עיצוב: מטבלאות, משפכים ו־SWOT ועד מוצר בלפטופ וקיר לקוחות. אף מצגת לא נראית כמו השנייה.
+- **וידאו בתוך השקפים:** רקע קולנועי או קליפ מוצר שמתנגנים לבד במצגת.
 - **כל שקף נבדק** לפני שהוא מגיע אליכם.
 - **תמונות על המנוי של ChatGPT** דרך Codex CLI, או דרך ה־API.
 - **קובץ שלכם:** PowerPoint רגיל, עם אנימציה והערות דובר.

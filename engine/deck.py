@@ -7,7 +7,7 @@ usage:
   python deck.py build <deck.json> <out.pptx>
   python deck.py schema                 # print the content schema of every archetype
 """
-import copy, json, os, re, sys, tempfile
+import copy, hashlib, json, math, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 from lxml import etree
@@ -245,6 +245,57 @@ class Deck:
         rb, gb, bb = (int(b[i:i + 2], 16) for i in (0, 2, 4))
         return "%02X%02X%02X" % (round(ra + (rb - ra) * t), round(ga + (gb - ga) * t), round(ba + (bb - ba) * t))
 
+    def video(self, sd):
+        """Prepare a slide's video: re-encode to H.264 (<=1080p, ~8 Mbps, no audio unless `audio: true`), take a
+        poster frame when none is given, read the duration. Cached across builds. Returns a dict or None."""
+        v = sd["video"] if isinstance(sd["video"], dict) else {"path": sd["video"]}
+        get = lambda k, dflt: v.get(k, sd.get(k, dflt))
+        src = self.path(v["path"])
+        if not src or not Path(src).exists():
+            self.warnings.append(f"slide {self.n + 1}: missing video {v['path']}")
+            return None
+        audio = bool(get("audio", False))
+        ff, fp = shutil.which("ffmpeg"), shutil.which("ffprobe")
+        st = Path(src).stat()
+        key = hashlib.md5(f"{Path(src).resolve()}|{st.st_mtime}|{st.st_size}|{audio}".encode()).hexdigest()[:12]
+        cache = Path(tempfile.gettempdir()) / "podium-media"
+        cache.mkdir(exist_ok=True)
+        out, poster = cache / f"{Path(src).stem}-{key}.mp4", get("poster", None)
+        poster = self.path(poster) if poster else None
+        if ff:
+            if not out.exists():
+                cmd = [ff, "-v", "error", "-y", "-i", src, "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264",
+                       "-preset", "medium", "-b:v", "8M", "-maxrate", "10M", "-bufsize", "16M", "-pix_fmt", "yuv420p",
+                       "-profile:v", "high", "-movflags", "+faststart"]
+                cmd += ["-c:a", "aac", "-b:a", "160k"] if audio else ["-an"]
+                r = subprocess.run(cmd + [str(out)], capture_output=True)
+                if r.returncode or not out.exists():
+                    self.warnings.append(f"video {v['path']}: re-encode failed, embedding the original")
+                    out = Path(src)
+            if not poster:
+                poster = cache / f"{Path(src).stem}-{key}.jpg"
+                if not poster.exists():
+                    subprocess.run([ff, "-v", "error", "-y", "-ss", str(get("poster_at", 0.5)), "-i", src,
+                                    "-frames:v", "1", "-q:v", "2", str(poster)], capture_output=True)
+                poster = str(poster)
+        else:
+            out = Path(src)
+            self.warnings.append("ffmpeg not found: video embedded as-is (no re-encode, no automatic poster)")
+        if not poster or not Path(poster).exists():
+            self.warnings.append(f"video {v['path']}: no poster frame - add \"poster\": \"frame.jpg\"")
+            return None
+        dur = 0.0
+        if fp:
+            r = subprocess.run([fp, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
+                               capture_output=True, text=True)
+            try:
+                dur = float(r.stdout.strip())
+            except ValueError:
+                pass
+        return {"src": str(out), "poster": str(poster), "dur_ms": int(dur * 1000) or 10000,
+                "loop": bool(get("loop", True)), "muted": bool(get("muted", not audio)),
+                "autoplay": bool(get("autoplay", True))}
+
     def path(self, p):
         if not p:
             return None
@@ -297,6 +348,8 @@ class S:
         self.photos = []        # big photo areas (LTR x, w): running labels get a pill there
         self.fields = []        # flat colour fields (LTR x, w, ink): running labels just take the field's ink
         self.full_bleed = False  # slide is a full-bleed photo or colour field: no meta strip
+        self.media = []         # embedded videos on this slide: (shape id, duration ms, loop, muted, autoplay)
+        self._vused = False     # the slide's video has been placed (it replaces the slide's main image once)
         fill = self.slide.background.fill
         fill.solid()
         fill.fore_color.rgb = RGBColor.from_string(self.bg)
@@ -416,44 +469,48 @@ class S:
             p.line_spacing = lsp
             if para_space:
                 p.space_after = Pt(size * para_space)
-            pPr = p._p.get_or_add_pPr()
-            # Hebrew text, or currency/units in a Hebrew deck, reads right to left (₪ then sits left of the number,
-            # the same way it does inside Hebrew sentences)
-            if HEB.search(para) or (self.d.rtl and re.search(r"[₪€$£]", para)):
-                pPr.set("rtl", "1")
-            # *word* = accent-coloured run inside the line
-            mixed = self.d.rtl and HEB.search(para)
-            for k, seg0 in enumerate(re.split(r"\*", para)):
-                if not seg0:
-                    continue
-                # in a Hebrew line, Latin words / figures with symbols ("A · 2026", "$1.2M") become their own runs
-                # tagged en-US, which is what PowerPoint uses to keep them in left-to-right order
-                pieces = ltr_split(seg0) if mixed else [(seg0, False)]
-                for seg, is_ltr in pieces:
-                    r = p.add_run()
-                    r.text = seg
-                    f = r.font
-                    f.size, f.bold, f.name = Pt(size), bold, family
-                    f.color.rgb = RGBColor.from_string((accent_color or self.accent) if k % 2 else (color or self.fg))
-                    rPr = r._r.get_or_add_rPr()
-                    if tracking:
-                        rPr.set("spc", str(int(tracking * 100)))
-                    cs = etree.SubElement(rPr, qn("a:cs"))
-                    cs.set("typeface", family)
-                    if is_ltr:
-                        rPr.set("lang", "en-US")
-                    elif HEB.search(seg) or mixed:
-                        rPr.set("lang", "he-IL")
-                    if outline:
-                        sf = rPr.find(qn("a:solidFill"))
-                        if sf is not None:
-                            rPr.remove(sf)
-                        ln = etree.Element(qn("a:ln"), w=str(int(outline * 12700)))
-                        lf = etree.SubElement(ln, qn("a:solidFill"))
-                        etree.SubElement(lf, qn("a:srgbClr"), val=color or self.line)
-                        rPr.insert(0, ln)
-                        rPr.insert(1, etree.Element(qn("a:noFill")))
+            self.runs(p, para, size, bold, family, color or self.fg, accent_color, tracking, outline, color)
         return tb
+
+    def runs(self, p, para, size, bold, family, color, accent_color=None, tracking=0, outline=None, outline_color=None):
+        """Write one paragraph as runs: Hebrew paragraphs RTL, Latin words / figures inside Hebrew as en-US runs,
+        *word* in the accent colour. Shared by text boxes and table cells."""
+        pPr = p._p.get_or_add_pPr()
+        # Hebrew text, or currency/units in a Hebrew deck, reads right to left (₪ then sits left of the number,
+        # the same way it does inside Hebrew sentences)
+        if HEB.search(para) or (self.d.rtl and re.search(r"[₪€$£]", para)):
+            pPr.set("rtl", "1")
+        mixed = self.d.rtl and HEB.search(para)
+        for k, seg0 in enumerate(re.split(r"\*", para)):
+            if not seg0:
+                continue
+            # in a Hebrew line, Latin words / figures with symbols ("A · 2026", "$1.2M") become their own runs
+            # tagged en-US, which is what PowerPoint uses to keep them in left-to-right order
+            pieces = ltr_split(seg0) if mixed else [(seg0, False)]
+            for seg, is_ltr in pieces:
+                r = p.add_run()
+                r.text = seg
+                f = r.font
+                f.size, f.bold, f.name = Pt(size), bold, family
+                f.color.rgb = RGBColor.from_string((accent_color or self.accent) if k % 2 else color)
+                rPr = r._r.get_or_add_rPr()
+                if tracking:
+                    rPr.set("spc", str(int(tracking * 100)))
+                cs = etree.SubElement(rPr, qn("a:cs"))
+                cs.set("typeface", family)
+                if is_ltr:
+                    rPr.set("lang", "en-US")
+                elif HEB.search(seg) or mixed:
+                    rPr.set("lang", "he-IL")
+                if outline:
+                    sf = rPr.find(qn("a:solidFill"))
+                    if sf is not None:
+                        rPr.remove(sf)
+                    ln = etree.Element(qn("a:ln"), w=str(int(outline * 12700)))
+                    lf = etree.SubElement(ln, qn("a:solidFill"))
+                    etree.SubElement(lf, qn("a:srgbClr"), val=outline_color or self.line)
+                    rPr.insert(0, ln)
+                    rPr.insert(1, etree.Element(qn("a:noFill")))
 
     def fit_size(self, txt, w, h, role="body", max_pt=None, min_pt=None, bold=None, para_space=0):
         """Largest size (pt) at which txt fits w x h, without drawing anything."""
@@ -491,8 +548,9 @@ class S:
         tr = 1 if self.d.caps_labels else 0
         tw = min(w, text_width(txt.upper() if self.d.caps_labels else txt, self.d.fonts["body"], bold, 9.5) / 72 + 0.12)
         tx = x if align == "l" else x + w - tw
-        for fx, fw, ink in self.fields:  # on a flat colour field: no pill, the field's own text colour
-            if tx < fx + fw and tx + tw > fx:
+        for f_ in self.fields:  # on a flat colour field: no pill, the field's own text colour
+            fx, fw, ink = f_[:3]
+            if tx < fx + fw and tx + tw > fx and y + 0.2 >= (f_[3] if len(f_) > 3 else 0):
                 color = ink
                 break
         else:
@@ -558,6 +616,9 @@ class S:
             focus, fit, flip, path = path.get("focus", focus), path.get("fit", fit), path.get("flip", flip), path["path"]
         focus = focus or self.sd.get("focus") or (0.5, 0.5)
         fit = fit or self.sd.get("fit", "cover")
+        v = self.sd.get("_video")
+        if v and not self._vused and path == self.sd.get("image"):  # the slide's main image slot plays the video
+            return self.movie(x, y, w, h, v, focus=focus, radius=radius, fit=fit)
         p = self.d.path(path)
         if not p or not Path(p).exists():
             self.rect(x, y, w, h, self.surface, radius=radius)
@@ -603,6 +664,38 @@ class S:
         elif radius:
             self._round(pic, radius, w, h)
         return pic
+
+    def movie(self, x, y, w, h, v, focus=(0.5, 0.5), radius=0, fit="cover", edge=None):
+        """Embedded video in a box, with its poster frame (what previews, PDFs and the editor show).
+        cover: cropped to fill the box around `focus` (PowerPoint crops video like a picture); contain: the whole
+        frame, as large as the box allows. Plays automatically and loops unless the slide says otherwise
+        (timing is written by motion.animate)."""
+        self._vused = True
+        with Image.open(v["poster"]) as im:
+            ia = im.width / im.height
+        if fit == "contain":
+            x, y, w, h = contain_box(x, y, w, h, ia, self.sd.get("align", "c"))
+        mv = self.slide.shapes.add_movie(v["src"], E(self.X(x, w)), E(y), E(w), E(h), poster_frame_image=v["poster"],
+                                         mime_type="video/mp4")
+        ba = w / h
+        fx, fy = focus
+        if fit != "contain" and abs(ia / ba - 1) > 0.01:
+            if ia > ba:
+                keep = ba / ia
+                left = min(max(fx - keep / 2, 0), 1 - keep)
+                mv.crop_left, mv.crop_right = left, 1 - keep - left
+            else:
+                keep = ia / ba
+                top = min(max(fy - keep / 2, 0), 1 - keep)
+                mv.crop_top, mv.crop_bottom = top, 1 - keep - top
+        if radius:
+            self._round(mv, radius, w, h)
+        if edge or (edge is None and fit == "contain"):
+            self._edge(mv, radius, w, h)
+        if h >= H * 0.6 and w < W * 0.9:
+            self.photos.append((x, w))
+        self.media.append((mv.shape_id, v["dur_ms"], v["loop"], v["muted"], v["autoplay"]))
+        return mv
 
     @staticmethod
     def _round(pic, radius, w, h):
@@ -1982,6 +2075,1051 @@ def v_quote_bleed(s: S, c):
     s.chrome(c.get("section"))
 
 
+# ------------------------------------------------------------------ business archetypes (structured content)
+NUM_CELL = re.compile(r"^\s*[-+−–]?\s*[₪€$£]?\s*[\d.,]+\s*(%|[KMBkmb]|x|×|pp|pt|h|d|ms)?\s*[₪€$£]?\s*[↑↓▲▼]?\s*$")
+
+
+def _num(v):
+    """Leading figure of a value as a float ("12,400" -> 12400, "3.2K" -> 3200), or None."""
+    m_ = re.search(r"([\d][\d,]*\.?\d*)\s*([KMBkmb])?", str(v))
+    if not m_:
+        return None
+    try:
+        x = float(m_.group(1).replace(",", ""))
+    except ValueError:
+        return None
+    return x * {"k": 1e3, "m": 1e6, "b": 1e9}.get((m_.group(2) or "").lower(), 1)
+
+
+def _ink_on(s: S, fill):
+    """Text colour that reads on a fill: the slide's ground or its text colour, whichever contrasts more."""
+    return s.bg if contrast_ratio(s.bg, fill) >= contrast_ratio(s.fg, fill) else s.fg
+
+
+def _he(s: S, en, he):
+    return he if s.d.rtl else en
+
+
+def _initials(name):
+    parts = [p_ for p_ in re.split(r"\s+", str(name).strip()) if p_]
+    return "".join(p_[0] for p_ in parts[:2]).upper()
+
+
+def _avatar(s: S, x, y, d, person, fill=None, ink=None, ring=None):
+    """Round portrait (photo cropped to a circle) or initials on a disc."""
+    photo = person.get("photo") if isinstance(person, dict) else None
+    if photo:
+        pic = s.image(x, y, d, d, photo, flip=False)
+        if pic is not None:
+            pic._element.find(qn("p:spPr")).find(qn("a:prstGeom")).set("prst", "ellipse")
+            if ring:
+                pic.line.color.rgb = RGBColor.from_string(ring)
+                pic.line.width = Pt(1.5)
+        return pic
+    fill = fill or s.d.mix(s.bg, s.fg, 0.12)
+    disc = s.rect(x, y, d, d, fill, shape=MSO_SHAPE.OVAL)
+    if ring:
+        disc.line.fill.solid(); disc.line.fill.fore_color.rgb = RGBColor.from_string(ring); disc.line.width = Pt(1.5)
+    s.text(x, y, d, d, _initials(person.get("name", "") if isinstance(person, dict) else person), "h3",
+           color=ink or _ink_on(s, fill), align="c", anchor="m", max_pt=d * 72 * 0.36, min_pt=8, warn=False)
+    return disc
+
+
+def _arrow(s: S, x1, y1, x2, y2, color, weight=1.25, head=True):
+    """Straight connector in LTR coordinates (mirrored in RTL) with an optional arrowhead at the end."""
+    from pptx.enum.shapes import MSO_CONNECTOR
+    if s.d.rtl:
+        x1, x2 = W - x1, W - x2
+    cn = s.slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, E(x1), E(y1), E(x2), E(y2))
+    s._clean(cn)
+    cn.line.color.rgb = RGBColor.from_string(color)
+    cn.line.width = Pt(weight)
+    if head:
+        ln = cn.line._get_or_add_ln()
+        etree.SubElement(ln, qn("a:tailEnd"), type="triangle", w="med", len="med")
+    return cn
+
+
+# ---- table
+def _cell_borders(cell, sides):
+    """sides: {"L"|"R"|"T"|"B": (hex, pt) | None}. Unlisted sides get no line."""
+    tcPr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        for old in tcPr.findall(qn(tag)):
+            tcPr.remove(old)
+    for i, side in enumerate("LRTB"):
+        spec = sides.get(side)
+        ln = etree.Element(qn(f"a:ln{side}"), w=str(int((spec[1] if spec else 0) * 12700)), cmpd="sng")
+        if spec:
+            sf = etree.SubElement(ln, qn("a:solidFill"))
+            etree.SubElement(sf, qn("a:srgbClr"), val=spec[0])
+        else:
+            etree.SubElement(ln, qn("a:noFill"))
+        tcPr.insert(i, ln)
+
+
+def a_table(s: S, c):
+    """Native, editable PowerPoint table. Numbers align on their last digit; Hebrew tables run right to left.
+    bold: header on the inverse band, a highlighted column becomes an accent band; editorial: hairlines only;
+    soft: a rounded card with quiet zebra rows."""
+    cols_ = [str(h) for h in c["columns"][:7]]
+    nc = len(cols_)
+    rows = [[str(v) if v is not None else "" for v in r][:nc] for r in c["rows"][:8]]
+    rows = [r + [""] * (nc - len(r)) for r in rows]
+    nr = len(rows)
+    art = s.d.art
+    hc, hr = c.get("highlight_col"), c.get("highlight_row")
+    total = c.get("total", False)
+    numeric = [k > 0 and sum(1 for r in rows if NUM_CELL.match(r[k]) or r[k] in ("", "–", "-", "—")) == nr
+               for k in range(nc)]
+    side = nc <= 4 and not c.get("wide")
+    if side:   # narrow table: the argument in a column beside it (asymmetric, like the chart slide)
+        s.label(col(0), TOP, span(4), c.get("kicker"))
+        s.text(col(0), TOP + 0.32, span(4), 2.3, c["title"], "h1", max_pt=c.get("title_pt", 42))
+        y = TOP + 0.32 + s.last_h + 0.3
+        s.text(col(0), y, span(4) - 0.2, BOTTOM - y - 1.8, c.get("text"), "body", color=s.body, max_pt=17)
+        if c.get("takeaway"):
+            s.text(col(0), BOTTOM - 1.55, span(4), 1.0, c["takeaway"], "number", color=s.accent, max_pt=64, min_pt=32)
+            s.text(col(0), BOTTOM - 0.55, span(4), 0.45, c.get("takeaway_label"), "small", color=s.muted)
+        tx, tw, ty, bot = col(5), span(7), TOP + 0.05, BOTTOM
+    else:
+        ty = _head(s, c, width=10, tight=True)
+        tx, tw, bot = M, W - 2 * M, BOTTOM - (0.4 if c.get("source") else 0)
+    pad = 0.14 if art != "soft" else 0.2
+    inset = 0.22 if art == "soft" else 0
+    tx_, tw_ = tx + inset, tw - 2 * inset
+    fb = s.d.fonts["body"]
+    # column widths from measured content: numbers take what they need, the label column takes the rest
+    nat = []
+    for k in range(nc):
+        cells = [r[k] for r in rows]
+        wpt = max([text_width(t, fb, k == 0 or (total and i == nr - 1), 15) for i, t in enumerate(cells)] +
+                  [text_width(cols_[k].upper() if s.d.caps_labels else cols_[k], fb, True, 10) * 1.1])
+        nat.append(min(wpt / 72, 3.6 if k == 0 else 2.6) + 2 * pad)
+    extra = tw_ - sum(nat)
+    if extra > 0:
+        widths = [nat[0] + extra * 0.45] + [w_ + extra * 0.55 / max(1, nc - 1) for w_ in nat[1:]] if nc > 1 else [tw_]
+    else:
+        widths = [w_ * tw_ / sum(nat) for w_ in nat]
+    head_h = 0.5
+    room = bot - ty - head_h - 2 * inset - (0.1 if art == "soft" else 0)
+    rh = max(0.36, min(0.66, room / nr))
+    sz = min(16, min(s.fit_size(r[k], widths[k] - 2 * pad, rh - 0.06, "body", max_pt=16, min_pt=10.5,
+                                 bold=k == 0) for r in rows for k in range(nc) if r[k]))
+    hz = min(10.5, min(s.fit_size(h, widths[k] - 2 * pad, head_h - 0.08, "label", max_pt=10.5, min_pt=8)
+                       for k, h in enumerate(cols_) if h))
+    th = head_h + nr * rh
+    if art == "soft":
+        card = s.rect(tx, ty, tw, th + 2 * inset + 0.05, s.surface, radius=s.d.radius)
+        s.shadow(card, alpha=0.07)
+    gf = s.slide.shapes.add_table(nr + 1, nc, E(s.X(tx_, tw_)), E(ty + inset), E(tw_), E(th))
+    tbl = gf.table
+    tblPr = tbl._tbl.tblPr
+    for a_ in ("firstRow", "bandRow", "firstCol", "lastRow", "lastCol", "bandCol"):
+        tblPr.set(a_, "0")
+    if s.d.rtl:
+        tblPr.set("rtl", "1")
+    sid = tblPr.find(qn("a:tableStyleId"))
+    if sid is None:
+        sid = etree.SubElement(tblPr, qn("a:tableStyleId"))
+    sid.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"   # "No Style, No Grid": every line below is ours
+    for k, w_ in enumerate(widths):
+        tbl.columns[k].width = E(w_)
+    tbl.rows[0].height = E(head_h)
+    for r in range(nr):
+        tbl.rows[r + 1].height = E(rh)
+    ground = s.surface if art == "soft" else s.bg
+    acc, acc_ink = s.d.c["accent"], s.d.c["accent_text"]
+    hair = (s.d.mix(ground, s.fg, 0.16), 0.75)
+    strong = (s.fg, 1.5)
+    tint = s.d.mix(ground, acc, 0.13 if s.bg_is_light() else 0.2)
+
+    def put(cell, txt, size, bold, color, fill, align, family, borders, caps=False):
+        cell.margin_left = cell.margin_right = E(pad)
+        cell.margin_top = cell.margin_bottom = E(0.03)
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        if fill:
+            cell.fill.solid(); cell.fill.fore_color.rgb = RGBColor.from_string(fill)
+        else:
+            cell.fill.background()
+        _cell_borders(cell, borders)
+        tf = cell.text_frame
+        tf.word_wrap = True
+        p = tf.paragraphs[0]
+        # Hebrew tables are right-aligned throughout (the table itself runs right to left); in English, figures
+        # align right so their last digits line up
+        al = "r" if s.d.rtl else align
+        p.alignment = {"l": PP_ALIGN.LEFT, "r": PP_ALIGN.RIGHT, "c": PP_ALIGN.CENTER}[al]
+        if caps and s.d.caps_labels:
+            txt = txt.upper()
+        s.runs(p, txt, size, bold, family, color, tracking=0.8 if caps and s.d.caps_labels else 0)
+        if not txt:
+            p.add_run().text = ""
+
+    for k in range(nc):   # header
+        on = hc == k
+        if art == "bold":
+            fill = acc if on else s.fg
+            ink = acc_ink if on else s.bg
+            b = {}
+        elif art == "editorial":
+            fill, ink = None, (s.ink if on else s.muted)
+            b = {"B": strong, **({"T": (acc, 2.5)} if on else {})}
+        else:
+            fill, ink = (tint if on else None), (s.ink if on else s.muted)
+            b = {"B": hair}
+        put(tbl.cell(0, k), cols_[k], hz, True, ink, fill, "r" if numeric[k] else "l", fb, b, caps=True)
+    for r, row in enumerate(rows):
+        last = r == nr - 1
+        is_total = total and last
+        on_r = hr == r
+        for k, v in enumerate(row):
+            on_c = hc == k
+            fill, ink, bold = None, s.fg, k == 0 or is_total
+            b = {} if last and not is_total else {"B": hair}
+            if art == "soft" and r % 2 == 1:
+                fill = s.d.mix(ground, s.bg, 0.6)
+                b = {}
+            if art == "soft" and not (r % 2 == 1):
+                b = {}
+            if on_c:
+                if art == "bold":
+                    fill, bold = tint, True
+                elif art == "editorial":
+                    bold = True
+                else:
+                    fill = tint
+            if on_r:
+                if art == "bold":
+                    fill, ink, bold = acc, acc_ink, True
+                else:
+                    fill, bold = (None if art == "editorial" else tint), True
+                    b = {"T": (acc, 1.5), "B": (acc, 1.5)} if art == "editorial" else b
+                    if numeric[k]:
+                        ink = s.ink
+            if is_total:
+                b = {"T": strong}
+            if not on_r and not k == 0 and not numeric[k] and not is_total:
+                ink = s.body
+            put(tbl.cell(r + 1, k), v, sz, bold, ink, fill, "r" if numeric[k] else "l",
+                fb, b)
+    if c.get("source"):
+        s.text(tx, ty + inset * 2 + th + 0.18, tw, 0.3, c["source"], "small", color=s.muted, max_pt=11)
+    s.chrome(c.get("section"))
+
+
+# ---- funnel
+def a_funnel(s: S, c):
+    """Stages narrowing to the result. bold: a continuous funnel silhouette (trapezoids, darkest at the top, the
+    result in accent); editorial: outlined tiers; soft: rounded bars. Values sit inside, labels on leaders beside,
+    step conversion between the rows."""
+    st = c["stages"][:6]
+    n = len(st)
+    art = s.d.art
+    y0 = _head(s, c, width=8, tight=True) - 0.1
+    fx, fw = M, span(6) + 0.1
+    lx, lw = col(7) + 0.2, span(5) - 0.2
+    gap = 0.1
+    th = min(1.0, (BOTTOM - y0 - (n - 1) * gap) / n)
+    y0 += max(0.0, (BOTTOM - y0 - n * th - (n - 1) * gap) * 0.25)
+    vals = [_num(x.get("value")) for x in st]
+    if all(v is not None and v > 0 for v in vals) and vals[0]:
+        ratios = [max(0.24, (v / vals[0]) ** 0.38) for v in vals]
+        for i in range(1, n):          # a funnel never widens
+            ratios[i] = min(ratios[i], ratios[i - 1] - 0.04)
+    else:
+        ratios = [1 - 0.72 * i / max(1, n - 1) for i in range(n)]
+    ratios = [max(0.2, r) for r in ratios]
+    hl = c.get("highlight", [n - 1])
+    cx = fx + fw / 2
+    vz = min(s.fit_size(x.get("value", ""), max(0.6, fw * ratios[min(i + 1, n - 1)] * 0.85 - 0.3), th * 0.8, "number",
+                        max_pt=min(52, th * 72 * 0.62), min_pt=16) for i, x in enumerate(st))
+    tz = s.common([x["label"] for x in st], lw, th * 0.48, "h3", max_pt=22, min_pt=13)
+    bz = s.common([x.get("text") for x in st], lw, th * 0.52, "small", max_pt=13.5, min_pt=10)
+    for i, x in enumerate(st):
+        y = y0 + i * (th + gap)
+        wt = fw * ratios[i]
+        wb = fw * (ratios[i + 1] if i < n - 1 else ratios[i] * 0.84)
+        on = i in hl
+        if art == "editorial":
+            fill = s.d.c["accent"] if on else None
+        elif art == "soft":
+            fill = s.d.c["accent"] if on else s.d.mix(s.bg, s.fg, 0.1 + 0.07 * i)
+        else:
+            fill = s.d.c["accent"] if on else s.d.mix(s.bg, s.fg, max(0.28, 0.92 - 0.16 * i))
+        ink = s.d.c["accent_text"] if on else (s.fg if fill is None else _ink_on(s, fill))
+        if art == "soft":
+            sh = s.rect(cx - wt / 2, y, wt, th, fill, radius=min(th / 2, s.d.radius * 1.5))
+        else:
+            sh = s.rect(cx - wt / 2, y, wt, th, fill or s.bg, shape=MSO_SHAPE.TRAPEZOID)
+            sh.adjustments[0] = max(0.0, (wt - wb) / 2 / min(wt, th))
+            sh._element.find(qn("p:spPr")).find(qn("a:xfrm")).set("flipV", "1")  # wide edge on top
+            if fill is None:
+                sh.fill.background()
+                sh.line.fill.solid(); sh.line.fill.fore_color.rgb = RGBColor.from_string(s.fg); sh.line.width = Pt(1)
+        bw = min(wt, wb) if art != "soft" else wt
+        s.text(cx - bw / 2 + 0.15, y, bw - 0.3, th, x.get("value"), "number", color=ink, max_pt=vz, min_pt=vz,
+               align="c", anchor="m")
+        # leader from the tier's edge (at mid height) to its label
+        ex = cx + ((wt + wb) / 4 if art != "soft" else wt / 2) + 0.14
+        s.hline(ex, y + th / 2, lx - 0.22 - ex, s.accent if on else s.line, 1.25 if on else 0.75)
+        s.rect(lx - 0.27, y + th / 2 - 0.045, 0.09, 0.09, s.accent if on else s.fg, shape=MSO_SHAPE.OVAL)
+        has_t = bool(x.get("text"))
+        s.text(lx, y + (0.02 if has_t else 0), lw, th * (0.5 if has_t else 1), x["label"], "h3",
+               color=s.ink if on else s.fg, max_pt=tz, min_pt=tz, anchor="b" if has_t else "m")
+        if has_t:
+            s.text(lx, y + th * 0.52 + 0.02, lw, th * 0.48, x["text"], "small", color=s.body, max_pt=bz, min_pt=bz)
+        # step conversion, set between this stage and the next, on the funnel's axis edge
+        if i < n - 1 and c.get("conversion", True):
+            conv = st[i + 1].get("conversion")
+            if conv is None and vals[i] and vals[i + 1] is not None and all(v is not None for v in vals):
+                conv = f"{vals[i + 1] / vals[i] * 100:.0f}%" if vals[i + 1] / vals[i] >= 0.1 else f"{vals[i + 1] / vals[i] * 100:.1f}%"
+            if conv:
+                yy = y + th + gap / 2 - 0.13
+                ex2 = cx + (wb / 2 if art != "soft" else min(wt, fw * ratios[i + 1]) / 2) + 0.2
+                s.text(ex2, yy, 1.4, 0.26, f"↓ {conv}", "label", color=s.muted, max_pt=10.5, min_pt=9, anchor="m",
+                       warn=False)
+    s.chrome(c.get("section"))
+
+
+# ---- matrix / SWOT
+def a_matrix(s: S, c):
+    """2x2 matrix: the argument on the side, four quadrants with axes. The one quadrant that matters takes the
+    accent. variant swot: a full-width 2x2 with giant S / W / O / T letters."""
+    if c.get("variant") == "swot":
+        return _swot(s, c)
+    q = c["quadrants"][:4]
+    art = s.d.art
+    s.label(col(0), TOP, span(4), c.get("kicker"))
+    s.text(col(0), TOP + 0.32, span(4) - 0.1, 2.4, c["title"], "h1", max_pt=c.get("title_pt", 42))
+    y = TOP + 0.32 + s.last_h + 0.3
+    s.text(col(0), y, span(4) - 0.3, BOTTOM - y, c.get("text"), "body", color=s.body, max_pt=17)
+    mx0, my0 = col(4) + 0.75, TOP + 0.05
+    mw, mh = W - M - mx0, BOTTOM - 0.55 - my0
+    gap = 0.1 if art != "editorial" else 0
+    qw, qh = (mw - gap) / 2, (mh - gap) / 2
+    hl = c.get("highlight")
+    pad = 0.3
+    tz = s.common([x["title"] for x in q], qw - 2 * pad, 0.8, "h2", max_pt=24, min_pt=15)
+    bodies = [x.get("text") or "\n".join(x.get("items", [])[:4]) for x in q]
+    bz = s.common(bodies, qw - 2 * pad, qh - 1.15, "body", max_pt=16, min_pt=11)
+    for i, x in enumerate(q):
+        r, k = divmod(i, 2)
+        qx, qy = mx0 + k * (qw + gap), my0 + r * (qh + gap)
+        on = hl == i
+        if art == "editorial":
+            fill = s.d.mix(s.bg, s.d.c["accent"], 0.1) if on else None
+        else:
+            fill = s.d.c["accent"] if on else s.surface
+        if fill:
+            s.rect(qx, qy, qw, qh, fill, radius=s.d.radius if art == "soft" else s.d.radius * 0.4)
+        ink = s.d.c["accent_text"] if (on and art != "editorial") else s.fg
+        sub = s.readable(s.d.mix(fill or s.bg, ink, 0.75), fill or s.bg, 4.5, ink)
+        tag = x.get("tag") or ["01", "02", "03", "04"][i]
+        s.text(qx + pad, qy + 0.26, qw - 2 * pad, 0.28, tag, "label", color=ink if on and art != "editorial" else s.ink,
+               caps=True, tracking=1 if s.d.caps_labels else 0)
+        s.text(qx + pad, qy + 0.56, qw - 2 * pad, 0.8, x["title"], "h2", color=ink, max_pt=tz, min_pt=tz)
+        s.text(qx + pad, qy + 0.62 + s.last_h + 0.12, qw - 2 * pad, qh - 1.15, bodies[i], "body", color=sub,
+               max_pt=bz, min_pt=bz)
+    if art == "editorial":   # the cross: two rules through the centre
+        s.hline(mx0, my0 + mh / 2, mw, s.fg, 1.25)
+        s.vline(mx0 + mw / 2, my0, mh, s.fg, 1.25)
+    # axes: arrows along the outer edges, the label at the far (high) end
+    ax = mx0 - 0.28
+    _arrow(s, ax, my0 + mh, ax, my0 + 0.05, s.fg, 1.25)
+    _arrow(s, mx0, my0 + mh + 0.28, mx0 + mw - 0.05, my0 + mh + 0.28, s.fg, 1.25)
+    xl, yl = c.get("x_axis"), c.get("y_axis")
+    if xl:
+        s.text(mx0, my0 + mh + 0.38, mw - 0.05, 0.3, xl, "label", color=s.fg, align="r", caps=True,
+               tracking=1 if s.d.caps_labels else 0, warn=False)
+    if yl:   # rotated along the vertical axis, reading upward
+        tb = s.text(ax - 0.3 - mh / 2, my0 + mh / 2 - 0.15, mh, 0.3, yl, "label", color=s.fg,
+                    align="l" if s.d.rtl else "r", caps=True, tracking=1 if s.d.caps_labels else 0, warn=False)
+        if tb is not None:
+            tb.rotation = 270
+    s.chrome(c.get("section"))
+
+
+def _swot(s: S, c):
+    q = c["quadrants"][:4]
+    art = s.d.art
+    letters = ["S", "W", "O", "T"]
+    names = _he(s, ["Strengths", "Weaknesses", "Opportunities", "Threats"],
+                ["חוזקות", "חולשות", "הזדמנויות", "איומים"])
+    y0 = _head(s, c, width=10, tight=True) - 0.05
+    gap = 0.1 if art != "editorial" else 0.3
+    qw, qh = (W - 2 * M - gap) / 2, (BOTTOM - y0 - gap) / 2
+    hl = c.get("highlight")
+    lw = min(1.5, qh * 0.95)
+    pad = 0.28
+    bodies = [x.get("text") or "\n".join("· " + t for t in x.get("items", [])[:4]) for x in q]
+    bz = s.common(bodies, qw - lw - 2 * pad, qh - 0.85, "body", max_pt=16, min_pt=11)
+    for i, x in enumerate(q):
+        r, k = divmod(i, 2)
+        qx, qy = M + k * (qw + gap), y0 + r * (qh + gap)
+        on = hl == i
+        if art == "editorial":
+            fill = None
+            s.hline(qx, qy, qw, s.accent if on else s.fg, 2.5 if on else 1)
+        else:
+            fill = s.d.c["accent"] if on else s.surface
+            s.rect(qx, qy, qw, qh, fill, radius=s.d.radius if art == "soft" else s.d.radius * 0.4)
+        ink = s.d.c["accent_text"] if (on and fill) else s.fg
+        sub = s.readable(s.d.mix(fill or s.bg, ink, 0.78), fill or s.bg, 4.5, ink)
+        # the giant initial: outlined on the quiet quadrants, solid on the one that matters
+        lc = ink if on and fill else (s.accent if on else s.d.mix(fill or s.bg, s.fg, 0.4))
+        s.text(qx + 0.12, qy + 0.02, lw, qh - 0.04, letters[i], "number", color=lc, max_pt=min(150, qh * 72 * 0.9),
+               min_pt=60, anchor="t", outline=None if on else 1.25, align="c", warn=False)
+        tx, tw = qx + lw + pad, qw - lw - 2 * pad
+        s.text(tx, qy + pad, tw, 0.4, x.get("title") or names[i], "h3", color=ink, max_pt=20)
+        s.text(tx, qy + pad + 0.5, tw, qh - pad - 0.6, bodies[i], "body", color=sub, max_pt=bz, min_pt=bz)
+    s.chrome(c.get("section"))
+
+
+# ---- org chart
+def a_org(s: S, c):
+    """Org chart: the lead in an inverse card at the top, direct reports on a bus line, their teams on a spine
+    under each. One node may carry the accent (`highlight`: [report] or [report, child])."""
+    root, reps = c["root"], c["reports"][:4]
+    n = len(reps)
+    art = s.d.art
+    hl = c.get("highlight") or []
+    rw, rh = span(3) + 0.4, 1.0
+    rx, ry = max((W - rw) / 2, col(4) + 0.3), TOP + 0.05
+    kids_n = max([len(r.get("children", [])[:3]) for r in reps] + [0])
+    cy = min(3.25, BOTTOM - 0.92 - 0.3 - kids_n * 0.64)       # the reports row: as low as the teams allow
+    bus = cy - 0.36
+    s.label(col(0), TOP, rx - M - 0.4, c.get("kicker"))
+    s.text(col(0), TOP + 0.32, rx - M - 0.4, bus - TOP - 0.5, c["title"], "h1", max_pt=c.get("title_pt", 40))
+    if c.get("text"):   # opposite the title, so the lead's card stands between the two
+        tx_ = rx + rw + 0.45
+        s.text(tx_, TOP + 0.08, W - M - tx_, bus - TOP - 0.3, c["text"], "body", color=s.body, max_pt=16)
+    s.shadow(s.rect(rx, ry, rw, rh, s.fg, radius=s.d.radius))
+    ad = 0.62
+    _avatar(s, rx + 0.22, ry + (rh - ad) / 2, ad, root, fill=s.d.mix(s.fg, s.bg, 0.22), ink=s.bg)
+    s.text(rx + 0.22 + ad + 0.18, ry + 0.16, rw - ad - 0.6, 0.42, root["name"], "h3", color=s.bg, max_pt=20, anchor="b")
+    s.text(rx + 0.22 + ad + 0.18, ry + 0.58, rw - ad - 0.6, 0.3, root.get("role"), "small",
+           color=s.readable(s.d.mix(s.fg, s.bg, 0.7), s.fg), max_pt=12)
+    cw = (W - 2 * M - (n - 1) * G) / n
+    ch = 0.92
+    centers = [M + i * (cw + G) + cw / 2 for i in range(n)]
+    s.vline(rx + rw / 2, ry + rh, bus - ry - rh, s.fg, 1)
+    if n > 1:
+        s.hline(centers[0], bus, centers[-1] - centers[0], s.fg, 1)
+    kids_all = [k for r in reps for k in r.get("children", [])[:3]]
+    nz = s.common([r["name"] for r in reps], cw - 1.05, 0.38, "h3", max_pt=18, min_pt=12)
+    kz = s.common([k["name"] for k in kids_all], cw - 0.75, 0.3, "body", max_pt=15, min_pt=10.5)
+    rz = s.common([k.get("role") for k in kids_all], cw - 0.75, 0.26, "small", max_pt=12, min_pt=9)
+    krow = min(0.66, (BOTTOM - (cy + ch) - 0.25) / 3)
+    for i, r in enumerate(reps):
+        x = M + i * (cw + G)
+        on = hl[:1] == [i] and len(hl) == 1
+        s.vline(centers[i], bus, cy - bus, s.fg, 1)
+        if art == "editorial":
+            fill = None
+            s.hline(x, cy, cw, s.accent if on else s.fg, 2.5 if on else 1.25)
+        else:
+            fill = s.d.c["accent"] if on else s.surface
+            card = s.rect(x, cy, cw, ch, fill, radius=s.d.radius)
+            if art == "soft":
+                s.shadow(card, alpha=0.07)
+        ink = s.d.c["accent_text"] if on and fill else s.fg
+        ad2 = 0.5
+        _avatar(s, x + 0.2, cy + (ch - ad2) / 2, ad2, r, fill=s.d.mix(fill or s.bg, ink, 0.14), ink=ink)
+        s.text(x + 0.85, cy + 0.12, cw - 1.05, 0.38, r["name"], "h3", color=ink, max_pt=nz, min_pt=nz, anchor="b")
+        s.text(x + 0.85, cy + 0.5, cw - 1.05, 0.32, r.get("role"), "small",
+               color=s.readable(s.d.mix(fill or s.bg, ink, 0.72), fill or s.bg, 4.5, ink), max_pt=12, min_pt=9)
+        kids = r.get("children", [])[:3]
+        if kids:
+            sx = x + 0.2 + ad2 / 2
+            top_k = cy + ch
+            last_mid = cy + ch + 0.25 + (len(kids) - 1) * krow + krow * 0.42
+            s.vline(sx, top_k, last_mid - top_k, s.line, 1)
+            for j, k in enumerate(kids):
+                ky = cy + ch + 0.25 + j * krow
+                on_k = hl == [i, j]
+                s.hline(sx, ky + krow * 0.42, 0.28, s.line, 1)
+                s.rect(sx + 0.24, ky + krow * 0.42 - 0.04, 0.08, 0.08, s.accent if on_k else s.fg, shape=MSO_SHAPE.OVAL)
+                s.text(sx + 0.45, ky + 0.02, cw - 0.75, krow * 0.5, k["name"], "body", bold=True,
+                       color=s.ink if on_k else s.fg, max_pt=kz, min_pt=kz, anchor="b")
+                s.text(sx + 0.45, ky + krow * 0.5 + 0.02, cw - 0.75, krow * 0.45, k.get("role"), "small",
+                       color=s.muted, max_pt=rz, min_pt=rz)
+    s.chrome(c.get("section"))
+
+
+# ---- roadmap
+def _period_index(periods, v, end=False):
+    if isinstance(v, (int, float)):
+        return float(v)
+    if v in periods:
+        return periods.index(v) + (1 if end else 0)
+    return None
+
+
+def a_roadmap(s: S, c):
+    """Workstreams x periods. Bars span the periods they run in; work already done goes quiet, the item that
+    matters takes the accent, a 'now' line cuts through. bold: solid bars; editorial: bars as heavy rules with the
+    label above; soft: rounded pills."""
+    periods = c["periods"][:6]
+    lanes = c["lanes"][:4]
+    npd, nl = len(periods), len(lanes)
+    art = s.d.art
+    y0 = _head(s, c, width=8, tight=True) - 0.1
+    lw_ = span(2) + 0.25
+    gx = M + lw_ + G
+    gw = W - M - gx
+    pw = gw / npd
+    hy = y0
+    ly0 = hy + 0.48
+    lh = (BOTTOM - ly0) / nl
+    now = c.get("now")
+    if isinstance(now, str):
+        now = _period_index(periods, now)
+        now = None if now is None else now + 0.5
+    for k, p in enumerate(periods):
+        x = gx + k * pw
+        past = now is not None and k + 1 <= now
+        cur = now is not None and k <= now < k + 1
+        s.text(x + 0.12, hy, pw - 0.24, 0.32, p, "label", color=s.ink if cur else (s.muted if past else s.fg),
+               caps=True, tracking=1 if s.d.caps_labels else 0, anchor="m")
+        s.vline(x, hy, BOTTOM - hy, s.line, 0.75)
+    s.vline(gx + gw, hy, BOTTOM - hy, s.line, 0.75)
+    if now is not None and 0 <= now <= npd:   # the 'now' line runs behind the bars; its pill sits on the header rule
+        nx = gx + now * pw
+        s.rect(nx - 0.012, ly0, 0.024, BOTTOM - ly0, s.d.c["accent"])
+    items_all = [it["title"] for ln in lanes for it in ln.get("items", [])]
+    lz = s.common([ln["name"] for ln in lanes], lw_, 0.45, "h3", max_pt=19, min_pt=12)
+    hl = c.get("highlight")
+    layout = []
+    max_rows = 1
+    for ln in lanes:
+        rows_end, placed = [], []
+        for it in ln.get("items", [])[:6]:
+            a_ = _period_index(periods, it.get("from", 0))
+            b_ = _period_index(periods, it.get("to", a_ + 1 if a_ is not None else 1), end=True)
+            if a_ is None or b_ is None:
+                s.d.warnings.append(f"slide {s.no}: roadmap item {it['title']!r} has an unknown period")
+                continue
+            for r_, e_ in enumerate(rows_end):
+                if a_ >= e_ - 1e-6:
+                    rows_end[r_] = b_
+                    break
+            else:
+                rows_end.append(b_)
+                r_ = len(rows_end) - 1
+            placed.append((it, a_, b_, r_))
+        max_rows = max(max_rows, len(rows_end))
+        layout.append((ln, placed, max(1, len(rows_end))))
+    bh = min(0.5, (lh - 0.3) / max_rows - 0.1)
+    if art == "editorial":
+        bh = min(0.55, bh)
+    min_w = min([(b_ - a_) * pw for _, pl, _ in layout for _, a_, b_, _ in pl] or [pw])
+    tz = s.common(items_all, max(0.5, min_w - 0.34), bh - 0.06 if art != "editorial" else 0.3, "body",
+                  max_pt=15, min_pt=10)
+    for li, (ln, placed, nrows) in enumerate(layout):
+        y = ly0 + li * lh
+        s.hline(M, y, W - 2 * M, s.fg if li == 0 else s.line, 1.25 if li == 0 else 0.75)
+        s.text(M, y + 0.16, 0.5, 0.3, f"{li + 1:02d}", "label", color=s.ink, warn=False)
+        s.text(M, y + 0.44, lw_ - 0.1, 0.45, ln["name"], "h3", max_pt=lz, min_pt=lz)
+        if ln.get("text"):
+            s.text(M, y + 0.44 + s.last_h + 0.06, lw_ - 0.1, lh - 0.9, ln["text"], "small", color=s.muted, max_pt=11.5)
+        blk = nrows * (bh + 0.1) - 0.1
+        by0 = y + max(0.18, (lh - blk) / 2)
+        for it, a_, b_, r_ in placed:
+            bx, bw_ = gx + a_ * pw + 0.06, (b_ - a_) * pw - 0.12
+            by = by0 + r_ * (bh + 0.1)
+            on = it.get("highlight") or (hl == [li, ln.get("items", []).index(it)])
+            done = now is not None and b_ <= now
+            if art == "editorial":
+                colr = s.d.c["accent"] if on else (s.line if done else s.fg)
+                s.rect(bx, by + bh - 0.07, bw_, 0.07, colr)
+                s.text(bx, by, bw_, bh - 0.1, it["title"], "body", bold=not done,
+                       color=s.ink if on else (s.muted if done else s.fg), max_pt=tz, min_pt=tz, anchor="b")
+                continue
+            if art == "soft":
+                fill = s.d.c["accent"] if on else (s.surface if done else s.d.mix(s.bg, s.fg, 0.16))
+            else:
+                fill = s.d.c["accent"] if on else (s.surface if done else s.d.mix(s.bg, s.fg, 0.86))
+            ink = s.d.c["accent_text"] if on else (s.muted if done else _ink_on(s, fill))
+            if done and contrast_ratio(ink, fill) < 4.5:
+                ink = s.readable(ink, fill)
+            s.rect(bx, by, bw_, bh, fill, radius=bh / 2 if art == "soft" else s.d.radius * 0.35)
+            s.text(bx + 0.17, by, bw_ - 0.34, bh, it["title"], "body", bold=True, color=ink, max_pt=tz, min_pt=tz,
+                   anchor="m")
+    if now is not None and 0 <= now <= npd:
+        nx = gx + now * pw
+        lab = c.get("now_label") or _he(s, "Now", "היום")
+        tw_ = text_width(lab.upper() if s.d.caps_labels else lab, s.d.fonts["body"], True, 9.5) / 72 + 0.3
+        s.rect(nx - tw_ / 2, ly0 - 0.14, tw_, 0.28, s.d.c["accent"], radius=0.14)
+        s.text(nx - tw_ / 2, ly0 - 0.14, tw_, 0.28, lab, "label", color=s.d.c["accent_text"], align="c", anchor="m",
+               max_pt=9.5, min_pt=9.5, caps=True, warn=False)
+    s.hline(M, BOTTOM, W - 2 * M, s.line, 0.75)
+    s.chrome(c.get("section"))
+
+
+# ---- device mock-up
+DEVICE_BODY = "1C1C1E"
+
+
+def _media_aspect(s: S, c):
+    v = s.sd.get("_video")
+    p = v["poster"] if v else s.d.path(c.get("image"))
+    try:
+        with Image.open(p) as im:
+            return im.width / im.height
+    except Exception:
+        return 16 / 10
+
+
+def _screen(s: S, c, x, y, w, h, radius=0):
+    """The device's screen content: the video if the slide has one, else the screenshot, never cropped."""
+    v = s.sd.get("_video")
+    s.rect(x, y, w, h, "000000", radius=radius)
+    if v:
+        return s.movie(x, y, w, h, v, fit="contain", radius=radius, edge=False)
+    p = s.d.path(c.get("image"))
+    if not p or not Path(p).exists():
+        s.d.warnings.append(f"slide {s.no}: missing screen image {c.get('image')}")
+        return None
+    with Image.open(p) as im:
+        ia = im.width / im.height
+    bx, by, bw, bh = contain_box(x, y, w, h, ia)
+    pic = s.slide.shapes.add_picture(p, E(s.X(bx, bw)), E(by), E(bw), E(bh))
+    if radius:
+        s._round(pic, radius, bw, bh)
+    return pic
+
+
+def _laptop(s: S, c, x, y, w, h):
+    a = min(1.9, max(1.3, _media_aspect(s, c)))
+    bez = 0.13
+    base_h = 0.2
+    # lid width L: screen (L-2b) x (L-2b)/a, lid = screen + bezel; base 1.14 L wide
+    L = min(w / 1.14, (h - base_h - 2 * bez - 0.06) * a + 2 * bez)
+    sw = L - 2 * bez
+    shh = sw / a
+    lid_h = shh + 2 * bez + 0.06
+    tot_h = lid_h + base_h
+    lx = x + (w - L) / 2
+    ly = y + (h - tot_h) / 2
+    lid = s.rect(lx, ly, L, lid_h, DEVICE_BODY, radius=0.16)
+    lid.line.fill.solid(); lid.line.fill.fore_color.rgb = RGBColor.from_string(s.d.mix(s.bg, s.fg, 0.3) if not s.bg_is_light() else "3A3A3C")
+    lid.line.width = Pt(0.75)
+    s.shadow(lid, blur=0.6, dist=0.2, alpha=0.18)
+    _screen(s, c, lx + bez, ly + bez, sw, shh)
+    s.rect(lx + L / 2 - 0.025, ly + bez / 2 - 0.025, 0.05, 0.05, "3A3A3C", shape=MSO_SHAPE.OVAL)   # camera
+    bw_ = L * 1.14
+    bx = x + (w - bw_) / 2
+    base = s.rect(bx, ly + lid_h - 0.01, bw_, base_h, "C9CBD0", shape=MSO_SHAPE.ROUND_2_SAME_RECTANGLE)
+    base.rotation = 180  # rounded corners at the bottom
+    s.rect(bx, ly + lid_h - 0.01, bw_, 0.045, "E4E5E8")
+    s.rect(x + w / 2 - L * 0.08, ly + lid_h - 0.01, L * 0.16, 0.06, "A9ACB2", radius=0.03)   # thumb notch
+    return lx, ly, L, tot_h
+
+
+def _phone(s: S, c, x, y, w, h):
+    a = _media_aspect(s, c)
+    a = a if 0.4 <= a <= 0.62 else 0.46
+    bez = 0.11
+    ph_h = h
+    ph_w = (ph_h - 2 * bez) * a + 2 * bez
+    if ph_w > w:
+        ph_w = w
+        ph_h = (ph_w - 2 * bez) / a + 2 * bez
+    px, py = x + (w - ph_w) / 2, y + (h - ph_h) / 2
+    r = ph_w * 0.16
+    body = s.rect(px, py, ph_w, ph_h, DEVICE_BODY, radius=r)
+    body.line.fill.solid(); body.line.fill.fore_color.rgb = RGBColor.from_string("4A4A4E"); body.line.width = Pt(1.25)
+    s.shadow(body, blur=0.6, dist=0.2, alpha=0.2)
+    for by_, bh_ in ((0.22, 0.09), (0.33, 0.13)):  # side buttons
+        s.rect(px - 0.035, py + ph_h * by_, 0.04, ph_h * bh_, "3A3A3C")
+    s.rect(px + ph_w - 0.005, py + ph_h * 0.27, 0.04, ph_h * 0.15, "3A3A3C")
+    _screen(s, c, px + bez, py + bez, ph_w - 2 * bez, ph_h - 2 * bez, radius=r - bez)
+    s.rect(px + ph_w / 2 - ph_w * 0.15, py + bez + 0.1, ph_w * 0.3, 0.17, "000000", radius=0.085)   # island
+    return px, py, ph_w, ph_h
+
+
+def a_device(s: S, c):
+    """A screenshot (or a video) inside a code-drawn laptop or phone, text beside it. The screen takes the
+    image's own shape, so nothing is cropped. bold: the device stands on an accent field bleeding off the edge;
+    editorial: on a quiet panel; soft: just the device and its shadow."""
+    kind = c.get("variant", "laptop")
+    left = c.get("image_side", "left") == "left"
+    art = s.d.art
+    if kind == "phone":
+        dz_w = span(5)
+        dx = col(0) if left else col(7)
+    else:
+        dz_w = span(7) + 0.2
+        dx = col(0) if left else W - M - dz_w
+    tx = (dx + dz_w + 0.7) if left else col(0)
+    tw = (W - M - tx) if left else (dx - 0.7 - M)
+    dy, dh = TOP - 0.05, BOTTOM - TOP + 0.05
+    if art == "bold":
+        fx0 = 0 if left else dx + dz_w * (0.42 if kind == "laptop" else 0.5)
+        fx1 = dx + dz_w * (0.58 if kind == "laptop" else 0.5) if left else W
+        s.rect(fx0, 1.75, fx1 - fx0, H - 1.75, s.d.c["accent"])
+        s.fields.append((fx0, fx1 - fx0, s.d.c["accent_text"], 1.75))
+    elif art == "editorial":
+        s.rect(dx - 0.25, dy - 0.15, dz_w + 0.5, dh + 0.3, s.surface, radius=s.d.radius * 0.5)
+    if kind == "phone":
+        _phone(s, c, dx, dy + 0.05, dz_w, dh - 0.1)
+    else:
+        _laptop(s, c, dx, dy, dz_w, dh)
+    ty = TOP + 0.45
+    s.label(tx, ty, tw, c.get("kicker"))
+    s.text(tx, ty + 0.35, tw, 2.0, c["title"], "h1", max_pt=c.get("title_pt", 46))
+    y = ty + 0.35 + s.last_h + 0.3
+    s.text(tx, y, tw, 1.4, c.get("text"), "lead", color=s.body, max_pt=19)
+    if c.get("text"):
+        y += s.last_h + 0.35
+    bl = (c.get("bullets") or [])[:4]
+    if bl:
+        bh = min(0.5, (BOTTOM - 0.1 - y) / len(bl))
+        bz = s.common(bl, tw - 0.6, bh - 0.06, "body", max_pt=16, min_pt=11)
+        for i, b in enumerate(bl):
+            yy = y + i * bh
+            s.hline(tx, yy, tw, s.line, 0.75)
+            s.text(tx, yy, 0.5, bh, f"{i + 1:02d}", "label", color=s.ink, anchor="m", warn=False)
+            s.text(tx + 0.55, yy, tw - 0.55, bh, b, "body", anchor="m", max_pt=bz, min_pt=bz)
+    s.chrome(c.get("section"))
+
+
+# ---- testimonials
+def a_testimonials(s: S, c):
+    """2-4 customer voices. With a featured quote: it takes a full-height panel set large, the others stack beside
+    it on hairlines. Without: equal columns. bold: the featured panel in the inverse ground; editorial: no panels,
+    a rule between; soft: rounded cards."""
+    qs = c["quotes"][:4]
+    n = len(qs)
+    art = s.d.art
+    feat = c.get("featured", 0 if n >= 2 else None)
+    mark = "”" if s.d.rtl else "“"
+    if feat is None or feat >= n:
+        y0 = _head(s, c, width=10, tight=True)
+        cw = (W - 2 * M - (n - 1) * G) / n
+        ch = BOTTOM - y0
+        qz = s.common([q["quote"] for q in qs], cw - 0.7, ch - 2.1, "lead", max_pt=21, min_pt=13)
+        for i, q in enumerate(qs):
+            x = M + i * (cw + G)
+            if art == "editorial":
+                s.hline(x, y0, cw, s.fg, 1)
+                fill = s.bg
+            else:
+                fill = s.surface
+                card = s.rect(x, y0, cw, ch, fill, radius=s.d.radius)
+                if art == "soft":
+                    s.shadow(card, alpha=0.07)
+            px = x + (0.35 if art != "editorial" else 0)
+            pw_ = cw - (0.7 if art != "editorial" else 0.2)
+            s.text(px, y0 + 0.2, 0.8, 0.8, mark, "display", color=s.accent, max_pt=72, min_pt=72,
+                   font=s.d.fonts["heading"], warn=False)
+            s.text(px, y0 + 1.0, pw_, ch - 2.1, q["quote"], "lead", max_pt=qz, min_pt=qz)
+            _avatar(s, px, y0 + ch - 0.95, 0.6, q, fill=s.d.mix(fill, s.fg, 0.12))
+            s.text(px + 0.75, y0 + ch - 0.98, pw_ - 0.75, 0.34, q.get("name"), "h3", max_pt=16, anchor="b")
+            s.text(px + 0.75, y0 + ch - 0.62, pw_ - 0.75, 0.3, q.get("role"), "small", color=s.muted, max_pt=12)
+        s.chrome(c.get("section"))
+        return
+    f, rest = qs[feat], [q for i, q in enumerate(qs) if i != feat]
+    pw = col(7) - 0.1
+    if art == "bold":
+        panel, ink = s.fg, s.bg
+        s.rect(0, 0, pw, H, panel)
+        s.fields.append((0, pw, s.readable(s.d.mix(panel, ink, 0.7), panel, toward=ink)))
+        s.photos.append((0, pw))
+        fx, fw_ = M, pw - M - 0.6
+    elif art == "soft":
+        panel, ink = s.surface, s.fg
+        s.shadow(s.rect(M, TOP - 0.1, pw - M - 0.3, BOTTOM - TOP + 0.1, panel, radius=s.d.radius))
+        fx, fw_ = M + 0.45, pw - M - 1.2
+    else:
+        panel, ink = s.bg, s.fg
+        s.vline(pw - 0.15, TOP, BOTTOM - TOP, s.line, 0.75)
+        fx, fw_ = M, pw - M - 0.6
+    sub = s.readable(s.d.mix(panel, ink, 0.7), panel, toward=ink)
+    s.text(fx - 0.04, TOP + 0.05, 1.6, 1.4, mark, "display", color=s.d.c["accent"] if contrast_ratio(s.d.c["accent"], panel) >= 2 else ink,
+           max_pt=150, min_pt=150, font=s.d.fonts["heading"], warn=False)
+    s.text(fx, TOP + 1.35, fw_, BOTTOM - TOP - 2.6, f["quote"], "h1", color=ink, max_pt=c.get("max_pt", 38), min_pt=20,
+           ls=1.1)
+    s.hline(fx, BOTTOM - 1.05, 0.7, s.d.c["accent"], 2.5)
+    _avatar(s, fx, BOTTOM - 0.82, 0.7, f, fill=s.d.mix(panel, ink, 0.16), ink=ink)
+    s.text(fx + 0.88, BOTTOM - 0.84, fw_ - 0.9, 0.38, f.get("name"), "h3", color=ink, max_pt=19, anchor="b")
+    s.text(fx + 0.88, BOTTOM - 0.44, fw_ - 0.9, 0.32, f.get("role"), "small", color=sub, max_pt=12.5)
+    rx, rw = col(7) + 0.35, W - M - col(7) - 0.35
+    s.label(rx, TOP, rw, c.get("kicker"))
+    s.text(rx, TOP + 0.32, rw, 1.0, c.get("title"), "h2", max_pt=28)
+    y0 = TOP + 0.32 + s.last_h + 0.4
+    rh = (BOTTOM - y0) / max(1, len(rest))
+    qz = s.common([q["quote"] for q in rest], rw, rh - 1.0, "body", max_pt=17, min_pt=11.5)
+    for i, q in enumerate(rest):
+        y = y0 + i * rh
+        s.hline(rx, y, rw, s.line, 0.75)
+        s.text(rx, y + 0.2, rw, rh - 1.0, f"{mark}{q['quote']}", "body", max_pt=qz, min_pt=qz, ls=1.35)
+        _avatar(s, rx, y + rh - 0.68, 0.46, q, fill=s.d.mix(s.bg, s.fg, 0.12))
+        s.text(rx + 0.6, y + rh - 0.72, rw - 0.6, 0.3, q.get("name"), "body", bold=True, max_pt=13.5, anchor="b")
+        s.text(rx + 0.6, y + rh - 0.42, rw - 0.6, 0.28, q.get("role"), "small", color=s.muted, max_pt=11.5)
+    s.chrome(c.get("section"))
+
+
+# ---- logo wall
+def _logo_asset(s: S, path, mono):
+    """Trim a logo to its visible pixels; mono: recolour it to one ink (keeps its alpha). Returns (path, aspect)."""
+    p = s.d.path(path)
+    im = Image.open(p).convert("RGBA")
+    a = im.getchannel("A")
+    if a.getextrema()[0] == 255:   # no transparency: key out the corner colour
+        g = im.convert("RGB")
+        bg = g.getpixel((0, 0))
+        from PIL import ImageChops
+        diff = ImageChops.difference(g, Image.new("RGB", g.size, bg)).convert("L")
+        a = diff.point(lambda v: min(255, v * 4))
+    box = a.getbbox() or (0, 0, im.width, im.height)
+    im, a = im.crop(box), a.crop(box)
+    if mono:
+        ink = mono if isinstance(mono, str) else s.d.mix(s.bg, s.fg, 0.82)
+        solid = Image.new("RGBA", im.size, tuple(int(ink[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
+        solid.putalpha(a)
+        im = solid
+    else:
+        im.putalpha(a)
+    out = s.d.tmp / f"logo-{abs(hash((str(p), str(mono)))) % 10**8}.png"
+    im.save(out)
+    from PIL import ImageStat
+    dens = ImageStat.Stat(a).mean[0] / 255   # how much ink the mark carries in its box
+    return str(out), im.width / im.height, dens
+
+
+def a_logos(s: S, c):
+    """Client / partner wall: logos trimmed to their ink and sized by optical area (a wide wordmark and a square
+    mark carry the same weight), in an even grid. mono (default) sets every logo in one ink so the wall reads as
+    one surface. The claim and an optional stat sit beside it."""
+    logos = [l if isinstance(l, dict) else {"path": l} for l in c["logos"][:12]]
+    n = len(logos)
+    art = s.d.art
+    mono = c.get("mono", True)
+    side = bool(c.get("stat") or c.get("text")) or n <= 8
+    if side:
+        s.label(col(0), TOP, span(4), c.get("kicker"))
+        s.text(col(0), TOP + 0.32, span(4) - 0.1, 2.4, c["title"], "h1", max_pt=c.get("title_pt", 42))
+        y = TOP + 0.32 + s.last_h + 0.3
+        s.text(col(0), y, span(4) - 0.3, 1.6, c.get("text"), "body", color=s.body, max_pt=17)
+        st = c.get("stat")
+        if st:
+            yb = metric(s, col(0), BOTTOM - 1.75, span(4), 1.15, st["value"], st.get("unit"), color=s.accent,
+                        max_pt=84, min_pt=40)
+            s.hline(col(0), yb + 0.1, 0.45, s.accent, 2.25)
+            s.text(col(0), yb + 0.22, span(4) - 0.3, BOTTOM - yb - 0.2, st.get("label"), "small", color=s.body, max_pt=13)
+        gx, gy, gw, gh = col(4) + 0.35, TOP + 0.05, W - M - col(4) - 0.35, BOTTOM - TOP - 0.05
+    else:
+        y0 = _head(s, c, width=10, tight=True)
+        gx, gy, gw, gh = M, y0, W - 2 * M, BOTTOM - y0
+    per = 2 if n <= 4 else (3 if n <= 9 else 4)
+    if side and n in (7, 8):
+        per = 4
+    if not side:
+        per = 3 if n <= 6 else 4
+    rows = (n + per - 1) // per
+    gap = 0.1 if art != "editorial" else 0
+    cw, ch = (gw - (per - 1) * gap) / per, (gh - (rows - 1) * gap) / rows
+    ch = min(ch, cw * 0.75)
+    gy += (gh - rows * ch - (rows - 1) * gap) / 2
+    assets = [_logo_asset(s, l["path"], mono) for l in logos]
+    area = (cw * 0.6) * (ch * 0.36)   # optical size: equal ink area, capped by the cell
+    for i, (lg, (p, ar, dens)) in enumerate(zip(logos, assets)):
+        r, k = divmod(i, per)
+        x, y = gx + k * (cw + gap), gy + r * (ch + gap)
+        if art == "editorial":
+            if k:
+                s.vline(x, y + 0.15, ch - 0.3, s.line, 0.75)
+            if r:
+                s.hline(x + 0.15, y, cw - 0.3, s.line, 0.75)
+        else:
+            s.rect(x, y, cw, ch, s.surface, radius=s.d.radius if art == "soft" else s.d.radius * 0.4)
+        # equal optical weight: wide marks are not shrunk to equal area (height ~ aspect^-0.4), light marks
+        # (thin type, small ink) get a little more size
+        lh_ = math.sqrt(area) * ar ** -0.4 * min(1.25, max(0.85, (0.33 / max(0.05, dens)) ** 0.3))
+        lw_ = lh_ * ar
+        k_ = min(1.0, cw * 0.8 / lw_, ch * 0.5 / lh_)
+        lw_, lh_ = lw_ * k_, lh_ * k_
+        s.slide.shapes.add_picture(p, E(s.X(x + (cw - lw_) / 2, lw_)), E(y + (ch - lh_) / 2), E(lw_), E(lh_))
+    s.chrome(c.get("section"))
+
+
+# ---- before / after
+def a_beforeafter(s: S, c):
+    """Two states, side by side. Images: they meet on one seam with a handle (the before/after slider everyone
+    recognises), labels pinned in the corners. Text: the old state quiet and narrower, the new one on the inverse
+    ground, an arrow on the seam."""
+    b, a = c["before"], c["after"]
+    labs = c.get("labels") or _he(s, ["Before", "After"], ["לפני", "אחרי"])
+    y0 = _head(s, c, width=10, tight=True)
+    cap = c.get("caption")
+    bot = BOTTOM - (0.5 if cap else 0)
+    acc, acc_ink = s.d.c["accent"], s.d.c["accent_text"]
+    if b.get("image") and a.get("image"):
+        x0, x1 = M, W - M
+        mid = (x0 + x1) / 2
+        side_cap = b.get("caption") or a.get("caption")
+        ih = bot - y0 - (0.45 if side_cap else 0)
+        for side, (st, lab, xx) in enumerate(((b, labs[0], x0), (a, labs[1], mid))):
+            img = st["image"] if isinstance(st["image"], dict) else {"path": st["image"]}
+            img.setdefault("flip", False)
+            s.image(xx, y0, mid - x0, ih, img)
+            lw_ = text_width(lab.upper() if s.d.caps_labels else lab, s.d.fonts["body"], True, 10) / 72 + 0.44
+            lx = xx + 0.22 if side == 0 else x1 - 0.22 - lw_
+            fill, ink = (s.bg, s.fg) if side == 0 else (acc, acc_ink)
+            s.rect(lx, y0 + 0.22, lw_, 0.36, fill, radius=0.18)
+            s.text(lx, y0 + 0.22, lw_, 0.36, lab, "label", color=ink, align="c", anchor="m", max_pt=10, min_pt=10,
+                   caps=True, tracking=1 if s.d.caps_labels else 0, warn=False)
+            if st.get("caption"):
+                s.text(xx + (0 if side == 0 else 0.25), y0 + ih + 0.12, mid - x0 - 0.25, 0.3, st["caption"], "small",
+                       color=s.body, max_pt=12.5, anchor="m", bold=True)
+        s.rect(mid - 0.02, y0, 0.04, ih, "FFFFFF")
+        d = 0.66
+        hd = s.rect(mid - d / 2, y0 + ih / 2 - d / 2, d, d, "FFFFFF", shape=MSO_SHAPE.OVAL)
+        s.shadow(hd, blur=0.25, dist=0.04, alpha=0.25) if s.bg_is_light() else None
+        s.text(mid - d / 2, y0 + ih / 2 - d / 2, d, d, "‹ ›", "h3", color="1C1C1E", align="c", anchor="m", max_pt=17,
+               min_pt=17, warn=False)
+    else:
+        bw_ = span(5)
+        aw_ = W - 2 * M - bw_ - G
+        h_ = bot - y0
+        ax = M + bw_ + G
+        s.rect(M, y0, bw_, h_, s.surface, radius=s.d.radius * (1 if s.d.art == "soft" else 0.5))
+        panel = s.fg
+        ink = s.bg
+        s.rect(ax, y0, aw_, h_, panel, radius=s.d.radius * (1 if s.d.art == "soft" else 0.5))
+        sub_a = s.readable(s.d.mix(panel, ink, 0.75), panel, toward=ink)
+        for st, lab, x, w_, fg_, sub_, on in ((b, labs[0], M, bw_, s.fg, s.muted, False),
+                                              (a, labs[1], ax, aw_, ink, sub_a, True)):
+            px, pw_ = x + 0.42, w_ - 0.84
+            lab_col = (acc if contrast_ratio(acc, panel) >= 3 else ink) if on else s.muted
+            s.text(px, y0 + 0.36, pw_, 0.3, lab, "label", color=lab_col, caps=True,
+                   tracking=1.2 if s.d.caps_labels else 0)
+            s.text(px, y0 + 0.75, pw_, 1.4, st.get("title"), "h2" if not on else "h1", color=fg_ if on else s.body,
+                   max_pt=26 if not on else 38)
+            yy = y0 + 0.75 + s.last_h + 0.3
+            its = st.get("items", [])[:5]
+            if st.get("text"):
+                s.text(px, yy, pw_, 1.2, st["text"], "body", color=sub_, max_pt=17)
+                yy += s.last_h + 0.3
+            if its:
+                ih_ = min(0.55, (y0 + h_ - 0.3 - yy) / len(its))
+                iz = s.common(its, pw_ - 0.45, ih_ - 0.06, "body", max_pt=16, min_pt=11)
+                for k, it in enumerate(its):
+                    s.hline(px, yy + k * ih_, pw_, s.d.mix(panel if on else s.surface, fg_, 0.22), 0.75)
+                    s.text(px, yy + k * ih_, 0.35, ih_, "✓" if on else "–", "body",
+                           color=(acc if contrast_ratio(acc, panel) >= 3 else ink) if on else s.muted, anchor="m",
+                           max_pt=iz, warn=False)
+                    s.text(px + 0.4, yy + k * ih_, pw_ - 0.45, ih_, it, "body", color=fg_ if on else s.body,
+                           anchor="m", max_pt=iz, min_pt=iz)
+        d = 0.72
+        hx = M + bw_ + G / 2 - d / 2
+        s.rect(hx, y0 + h_ / 2 - d / 2, d, d, acc, shape=MSO_SHAPE.OVAL)
+        s.text(hx, y0 + h_ / 2 - d / 2, d, d, "←" if s.d.rtl else "→", "h2", color=acc_ink, align="c", anchor="m",
+               max_pt=24, min_pt=24, warn=False)
+    if cap:
+        s.hline(M, BOTTOM - 0.22, 0.35, s.accent, 1.5)
+        s.text(M + 0.5, BOTTOM - 0.38, W - 2 * M - 0.5, 0.32, cap, "small", color=s.body, max_pt=12.5, anchor="m")
+    s.chrome(c.get("section"))
+
+
+# ---- pyramid
+def a_pyramid(s: S, c):
+    """3-5 tiers, the apex narrowest. One silhouette cut into tiers, each tier's story on a leader beside it.
+    The apex (or `highlight`) takes the accent. bold: solid graded tiers; editorial: outlined; soft: light tints."""
+    tiers = c["tiers"][:5]
+    n = len(tiers)
+    art = s.d.art
+    y0 = _head(s, c, width=8, tight=True) - 0.05
+    px, pw = M + 0.1, span(5) + 0.4
+    lx, lw = col(6) + 0.2, span(6) - 0.2
+    gap = 0.08
+    T = BOTTOM - y0
+    th = (T - (n - 1) * gap) / n
+    hl = c.get("highlight", [0])
+    cx = px + pw / 2
+    tz = s.common([t["title"] for t in tiers], lw, th * 0.48, "h3", max_pt=22, min_pt=13)
+    bz = s.common([t.get("text") for t in tiers], lw, th * 0.52, "small", max_pt=13.5, min_pt=10)
+    for i, t in enumerate(tiers):
+        y = y0 + i * (th + gap)
+        z0, z1 = i * (th + gap), i * (th + gap) + th
+        wt, wb = pw * z0 / T, pw * z1 / T
+        on = i in hl
+        if art == "editorial":
+            fill = s.d.c["accent"] if on else None
+        elif art == "soft":
+            fill = s.d.c["accent"] if on else s.d.mix(s.bg, s.fg, 0.08 + 0.05 * i)
+        else:
+            fill = s.d.c["accent"] if on else s.d.mix(s.bg, s.fg, max(0.22, 0.9 - 0.15 * (i - (1 if 0 in hl else 0))))
+        if i == 0:
+            sh = s.rect(cx - wb / 2, y, wb, th, fill or s.bg, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
+        else:
+            sh = s.rect(cx - wb / 2, y, wb, th, fill or s.bg, shape=MSO_SHAPE.TRAPEZOID)
+            sh.adjustments[0] = max(0.0, (wb - wt) / 2 / min(wb, th))
+        if fill is None:
+            sh.fill.background()
+            sh.line.fill.solid(); sh.line.fill.fore_color.rgb = RGBColor.from_string(s.fg); sh.line.width = Pt(1)
+        ink = s.d.c["accent_text"] if on else (s.fg if fill is None else _ink_on(s, fill))
+        ny = y + (th * 0.42 if i == 0 else 0)
+        s.text(cx - 0.6, ny, 1.2, th - (th * 0.42 if i == 0 else 0), t.get("n", f"{i + 1:02d}"), "h3", color=ink,
+               align="c", anchor="m", max_pt=min(22, th * 72 * 0.4), min_pt=11, warn=False)
+        ex = cx + (wt + wb) / 4 + 0.12
+        s.hline(ex, y + th / 2, lx - 0.25 - ex, s.accent if on else s.line, 1.25 if on else 0.75)
+        has_t = bool(t.get("text"))
+        s.text(lx, y + (0.02 if has_t else 0), lw, th * (0.5 if has_t else 1), t["title"], "h3",
+               color=s.ink if on else s.fg, max_pt=tz, min_pt=tz, anchor="b" if has_t else "m")
+        if has_t:
+            s.text(lx, y + th * 0.52 + 0.02, lw, th * 0.48, t["text"], "small", color=s.body, max_pt=bz, min_pt=bz)
+    s.chrome(c.get("section"))
+
+
+# ---- video
+def a_video(s: S, c):
+    """Video slide. full (default): the clip plays full-bleed behind a dim + scrim, a short line set large on it.
+    framed: the clip in a frame inside the margins (cropped only if `fit: cover`), the caption beside it, with
+    the running time as a small meta chip."""
+    v = s.sd.get("_video")
+    if not v:
+        s.d.warnings.append(f"slide {s.no}: video slide without a playable video")
+    if c.get("variant", "full") == "full":
+        if c.get("image"):
+            s.bg_image(c["image"], c.get("dim"))
+        s.text(col(0), 1.6, span(c.get("width", 9)), 3.4, c["title"], "display", max_pt=c.get("max_pt", 88), anchor="b")
+        s.label(col(0), 5.0 - s.last_h - 0.45, span(6), c.get("kicker"))
+        s.text(col(0), 5.25, span(6), 1.0, c.get("text"), "lead")
+        s.chrome(c.get("section"))
+        return
+    left = c.get("image_side", "left") == "left"
+    art = s.d.art
+    vw = span(8)
+    vx = col(0) if left else W - M - vw
+    with Image.open(v["poster"] if v else s.d.path(c["image"])) as im:
+        ar = im.width / im.height
+    vh = min(vw / ar, BOTTOM - TOP - 0.3)
+    vw_ = vh * ar
+    vx = vx if left else W - M - vw_
+    vy = TOP + (BOTTOM - TOP - vh) / 2 - 0.05
+    if art == "bold":
+        s.rect(vx + 0.3, vy + 0.3, vw_, vh, s.d.c["accent"], radius=s.d.radius * 0.5)
+    if c.get("image"):
+        s.image(vx, vy, vw_, vh, c["image"], radius=s.d.radius * (1 if art == "soft" else 0.5), flip=False)
+    tx = vx + vw_ + 0.7 if left else col(0)
+    tw = (W - M - tx) if left else (vx - 0.7 - M)
+    s.label(tx, vy + 0.05, tw, c.get("kicker"))
+    s.text(tx, vy + 0.4, tw, 2.2, c["title"], "h1", max_pt=c.get("title_pt", 40))
+    y = vy + 0.4 + s.last_h + 0.3
+    s.text(tx, y, tw, vy + vh - y - 0.8, c.get("text"), "body", color=s.body, max_pt=17)
+    if v:
+        secs = round(v["dur_ms"] / 1000)
+        chip = f"{secs // 60}:{secs % 60:02d}" + (f"  ·  {c['meta']}" if c.get("meta") else "")
+        s.hline(tx, vy + vh - 0.45, tw, s.line, 0.75)
+        play = s.rect(tx + 0.02, vy + vh - 0.27, 0.17, 0.15, s.accent, shape=MSO_SHAPE.ISOSCELES_TRIANGLE)
+        play.rotation = 90   # a drawn play mark (the ▶ character turns into an emoji on some systems)
+        s.text(tx + 0.32, vy + vh - 0.33, tw - 0.32, 0.3, chip, "label", color=s.muted, caps=True, anchor="m", warn=False)
+    s.chrome(c.get("section"))
+
+
 VARIANTS = {
     ("cover", "block"): v_cover_block, ("statement", "block"): v_statement_block, ("section", "ghost"): v_section_ghost,
     ("kpi", "hero"): v_kpi_hero, ("kpi", "bars"): v_kpi_bars, ("cards", "rows"): v_cards_rows,
@@ -2060,6 +3198,17 @@ ARCHETYPES = {
     "case": (a_case, "title, challenge, approach, result (30-70 words each), metric?: {value, label}, kicker?, *_label?"),
     "bullets": (a_bullets, "title, points: [{lead, text}] (3-6, text 12-35 words), kicker?, text?"),
     "faq": (a_faq, "title, items: [{q, a}] (3-6, answers 15-45 words), kicker?, text?"),
+    "table": (a_table, "title, columns: [str] (2-7), rows: [[cell]] (1-8), kicker?, text?, highlight_col?: idx, highlight_row?: idx, total? (last row = total), source?, takeaway?, takeaway_label? (<=4 columns: title column beside), wide? (force full width)"),
+    "funnel": (a_funnel, "title, stages: [{label, value, text?, conversion?}] (3-6, widest first), kicker?, text?, highlight: [idx] (default last), conversion? (false hides step rates)"),
+    "matrix": (a_matrix, "title, quadrants: [{title, text? | items[], tag?}] x4 (top-left, top-right, bottom-left, bottom-right), x_axis?, y_axis?, highlight?: idx, kicker?, text?, variant base|swot"),
+    "org": (a_org, "title, root: {name, role, photo?}, reports: [{name, role, photo?, children: [{name, role}] (<=3)}] (1-4), highlight?: [report] | [report, child], kicker?, text?"),
+    "roadmap": (a_roadmap, "title, periods: [str] (3-6), lanes: [{name, text?, items: [{title, from, to, highlight?}]}] (2-4), now? (period name or number, e.g. 1.5), now_label?, kicker?, text?"),
+    "device": (a_device, "title, image (screenshot) | video, kicker?, text?, bullets?: [str] (<=4), variant laptop|phone, image_side left|right"),
+    "testimonials": (a_testimonials, "title, quotes: [{quote, name, role?, photo?}] (2-4), featured?: idx | null (default 0; null = equal columns), kicker?"),
+    "logos": (a_logos, "title, logos: [path | {path}] (4-12), kicker?, text?, stat?: {value, unit?, label}, mono? (default true: one ink; false keeps colours; or a hex)"),
+    "beforeafter": (a_beforeafter, "title, before: {image | title, text?, items[]?, caption?}, after: {same}, labels?: [before, after], caption?, kicker?, text?"),
+    "pyramid": (a_pyramid, "title, tiers: [{title, text?, n?}] (3-5, apex first), highlight: [idx] (default apex), kicker?, text?"),
+    "video": (a_video, "title, video (mp4 path | {path, poster?, loop?, autoplay?, muted?, audio?}), poster?, kicker?, text?, dim?, variant full|framed, image_side?, meta?"),
 }
 
 
@@ -2067,13 +3216,17 @@ def build(spec, out, base_dir):
     d = Deck(spec, base_dir)
     seen = {}
     # type-only decks need colour moments: alternate statements / hero numbers onto the dark ground
-    imageless = not any(k in sd for sd in spec["slides"] for k in ("image", "images", "people", "cutout", "overlays"))
+    imageless = not any(k in sd for sd in spec["slides"] for k in ("image", "images", "people", "cutout", "overlays", "video"))
     rhythm = 0
     for sd in spec["slides"]:
         if imageless and d.art != "soft" and "tone" not in sd and sd["type"] in ("statement", "kpi"):
             rhythm += 1
             if rhythm % 2 == 1:
                 sd = dict(sd, tone="inverse")
+        if sd.get("video"):  # the video takes the slide's main image slot; its poster stands in for the photo
+            vv = d.video(sd)
+            if vv:
+                sd = dict(sd, _video=vv, image=vv["poster"], flip=False)
         v = sd.get("variant") or default_variant(d.art, sd, seen)
         fn = VARIANTS.get((sd["type"], v)) or ARCHETYPES[sd["type"]][0]
         if v and (sd["type"], v) not in VARIANTS:
@@ -2088,7 +3241,7 @@ def build(spec, out, base_dir):
         if s.slide._element.find(qn("p:clrMapOvr")) is None:  # anchor for transition/timing order
             etree.SubElement(s.slide._element, qn("p:clrMapOvr")).append(etree.Element(qn("a:masterClrMapping")))
         motion.transition(s.slide, tr)
-        motion.animate(s.slide, W, H, d.rtl, sd.get("motion", spec.get("motion", "subtle")))
+        motion.animate(s.slide, W, H, d.rtl, sd.get("motion", spec.get("motion", "subtle")), media=s.media)
     n_sections = sum(1 for sd in spec["slides"] if sd["type"] == "section")
     if n_sections == 1:
         d.warnings.append("deck: only one section divider - use at least two (01, 02 ...) or none; "

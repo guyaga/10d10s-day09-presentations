@@ -21,14 +21,27 @@ def _box(shape):
         return None
 
 
+def _is_video(sh):
+    return sh._element.find(".//" + qn("a:videoFile")) is not None
+
+
 def _units(slide, W, H, rtl):
-    """Cluster animatable shapes into units."""
+    """Cluster animatable shapes into units. Videos, and anything that frames a video (a device body, an offset
+    block), stay still: the video plays from the first frame and its frame must already be there around it."""
     cand = []
+    vids = [_box(sh) for sh in slide.shapes if _is_video(sh)]
+
+    def frames_video(b):
+        x, y, w, h = b
+        return any(x - 0.05 <= vx and y - 0.05 <= vy and vx + vw <= x + w + 0.05 and vy + vh <= y + h + 0.05
+                   for vx, vy, vw, vh in vids if vx is not None)
     for sh in slide.shapes:
         b = _box(sh)
-        if b is None:
+        if b is None or _is_video(sh):
             continue
         x, y, w, h = b
+        if vids and not (sh.has_text_frame and sh.text_frame.text.strip()) and frames_video(b):
+            continue
         area = w * h / (W * H)
         thin = w < 0.04 or h < 0.04
         chrome = y > H - 0.75 or (y + h) < 0.78
@@ -179,11 +192,40 @@ def _click_par(ids, first_auto):
     return par, etree.SubElement(ictn, qn("p:childTnLst"))
 
 
-def animate(slide, W, H, rtl, mode="subtle", stagger=160):
-    if mode in (None, "none"):
-        return 0
-    units = _units(slide, W, H, rtl)
-    if not units:
+def _media_call(ids, spid, dur_ms, node_type):
+    """Start a video (PowerPoint's 'Play' media effect)."""
+    par = etree.Element(qn("p:par"))
+    ctn = etree.SubElement(par, qn("p:cTn"), id=ids(), presetID="1", presetClass="mediacall", presetSubtype="0",
+                           fill="hold", nodeType=node_type)
+    etree.SubElement(etree.SubElement(ctn, qn("p:stCondLst")), qn("p:cond"), delay="0")
+    cmd = etree.SubElement(etree.SubElement(ctn, qn("p:childTnLst")), qn("p:cmd"), type="call", cmd="playFrom(0.0)")
+    cb = etree.SubElement(cmd, qn("p:cBhvr"))
+    etree.SubElement(cb, qn("p:cTn"), id=ids(), dur=str(int(dur_ms)), fill="hold")
+    etree.SubElement(etree.SubElement(cb, qn("p:tgtEl")), qn("p:spTgt"), spid=str(spid))
+    return par
+
+
+def _video_node(ids, spid, loop, muted):
+    """The media node of a video: volume, mute, loop until the slide ends."""
+    v = etree.Element(qn("p:video"))
+    mn = etree.SubElement(v, qn("p:cMediaNode"), vol="80000")
+    if muted:
+        mn.set("mute", "1")
+    ctn = etree.SubElement(mn, qn("p:cTn"), id=ids(), fill="hold", display="0")
+    if loop:
+        ctn.set("repeatCount", "indefinite")
+    etree.SubElement(etree.SubElement(ctn, qn("p:stCondLst")), qn("p:cond"), delay="indefinite")
+    etree.SubElement(etree.SubElement(mn, qn("p:tgtEl")), qn("p:spTgt"), spid=str(spid))
+    return v
+
+
+def animate(slide, W, H, rtl, mode="subtle", stagger=160, media=None):
+    """media: [(shape id, duration ms, loop, muted, autoplay)] for the slide's videos. Autoplay videos start with
+    the slide (alongside the first entrance effect) and loop; the entrance cascade runs over them."""
+    media = media or []
+    play = [m for m in media if m[4]]
+    units = [] if mode in (None, "none") else _units(slide, W, H, rtl)
+    if not units and not media:
         return 0
     sld = slide._element
     old = sld.find(qn("p:timing"))
@@ -208,6 +250,13 @@ def animate(slide, W, H, rtl, mode="subtle", stagger=160):
         batches = [units[:1]] + [[u] for u in units[1:]]
     else:
         batches = [units]
+    if not units:
+        batches = []
+        if play:  # no entrance effects: the videos alone start with the slide
+            par, kids = _click_par(ids, first_auto=True)
+            for k, m in enumerate(play):
+                kids.append(_media_call(ids, m[0], m[1], "afterEffect" if k == 0 else "withEffect"))
+            main_kids.append(par)
     for bi, batch in enumerate(batches):
         par, kids = _click_par(ids, first_auto=(bi == 0))
         t = 0
@@ -220,10 +269,18 @@ def animate(slide, W, H, rtl, mode="subtle", stagger=160):
                                     dur=600 if rise else 500, rise=rise))
                 animated.append(sh)
             t += stagger
+        if bi == 0:  # videos start together with the first entrance effect, not after the cascade
+            for m in play:
+                kids.append(_media_call(ids, m[0], m[1], "withEffect"))
         main_kids.append(par)
-    bld = etree.SubElement(timing, qn("p:bldLst"))
-    for sh in animated:
-        if sh.has_text_frame:
+    for m in media:
+        seq.getparent().append(_video_node(ids, m[0], m[2], m[3]))
+    if not len(main_kids):  # nothing in the main sequence (a video without autoplay): no empty sequence
+        seq.getparent().remove(seq)
+    texts = [sh for sh in animated if sh.has_text_frame]
+    if texts:
+        bld = etree.SubElement(timing, qn("p:bldLst"))
+        for sh in texts:
             etree.SubElement(bld, qn("p:bldP"), spid=str(sh.shape_id), grpId="0", animBg="1")
     # p:timing must come after clrMapOvr / transition
     anchor = sld.find(qn("p:transition"))

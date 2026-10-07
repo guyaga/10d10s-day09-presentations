@@ -33,8 +33,31 @@ Word limits per density: **minimal / light / detailed**. "T" = title words, "I" 
 
 Body text in these never goes below 12pt; if a WARN appears, cut words or split the slide in two.
 
+### Business structures (data, plans, proof)
+| type | fields | limits | notes |
+|---|---|---|---|
+| table | title, columns[], rows[[cell]], kicker?, text?, highlight_col?, highlight_row?, total?, source?, takeaway?, takeaway_label?, wide? | 2-7 columns · 1-8 rows · cells 1-4 words | Native, editable PowerPoint table. ≤4 columns: the title column sits beside the table (with an optional `takeaway` figure); 5+ (or `wide`): full width under the title. Figures align on their last digit; Hebrew tables run right to left. Highlight one column OR one row. bold = header on the inverse band, highlighted column becomes an accent band; editorial = hairlines only; soft = rounded card, quiet zebra rows. `total: true` sets the last row as a total. |
+| funnel | title, stages[{label, value, text?, conversion?}], highlight[], conversion? | 3-6 stages · label 2-5 words · text ≤8 words | Widest first. Numeric values set the tier widths (compressed so the last tier stays legible); step conversion between rows is computed unless given or `conversion: false`. The last stage takes the accent by default. |
+| matrix | title, quadrants[4 × {title, text? \| items[], tag?}], x_axis?, y_axis?, highlight?, text?, variant base\|swot | quadrant title 2-6 words · text ≤20 words (or ≤4 items) | Order: top-left, top-right, bottom-left, bottom-right (mirrored in Hebrew). Axes are drawn as arrows with labels at the high end. `swot`: full-width 2x2 with giant S/W/O/T initials, default quadrant names localised; give `items`. |
+| org | title, root{name, role, photo?}, reports[{name, role, photo?, children[{name, role}]}], highlight?, text? | 1-4 reports · ≤3 children each | Lead in an inverse card, reports on a bus line, teams on a spine. Initials stand in for missing photos. `highlight`: `[report]` or `[report, child]`. |
+| roadmap | title, periods[], lanes[{name, text?, items[{title, from, to, highlight?}]}], now?, now_label? | 3-6 periods · 2-4 lanes · ≤6 items per lane, titles 1-4 words | `from`/`to` = period names (inclusive) or numbers (0-based start, end exclusive, fractions allowed). Overlapping items stack. Work that ended before `now` goes quiet; the `now` line + pill cut through. One `highlight` item. |
+| device | title, image (screenshot) \| video, kicker?, text?, bullets[]?, variant laptop\|phone, image_side | text ≤30 words · bullets ≤4 | A code-drawn laptop or phone; the screen takes the image's own shape (never cropped). bold = device on an accent field off the edge; editorial = quiet panel; soft = device + shadow. Phone wants a portrait screenshot (about 9:19). |
+| testimonials | title, quotes[{quote, name, role?, photo?}], featured?, kicker? | 2-4 quotes · 10-30 words each | Default: the first quote featured on a full-height panel, the rest stacked beside it. `featured: null` = equal columns. Real quotes only. |
+| logos | title, logos[path], kicker?, text?, stat?{value, unit?, label}, mono? | 4-12 logos | Logos are trimmed and sized by optical weight, in an even grid. `mono` (default) recolours them to one ink so the wall reads as one surface (`false` keeps colours, or pass a hex). PNG with transparency preferred. |
+| beforeafter | title, before{image \| title, text?, items[]?, caption?}, after{same}, labels?, caption? | items ≤5 per side | Two images meet on a seam with a slider handle and corner labels (Before/After, לפני/אחרי). Without images: the old state quiet and narrow, the new one on the inverse ground, an arrow on the seam. Photos are not mirrored here. |
+| pyramid | title, tiers[{title, text?, n?}], highlight[] | 3-5 tiers · text ≤12 words | Apex first. One silhouette cut into tiers, each tier's story on a leader beside it; the apex takes the accent by default. |
+| video | title, video, poster?, kicker?, text?, dim?, variant full\|framed, image_side?, meta? | title 2-8 words | `full`: the clip loops full-bleed behind dim + scrim, the line set large. `framed`: the clip in a frame, caption beside it with the running time. See SKILL.md §5 Video. |
+
+`video` also works on cover (image variant), statement, closing, image-text, quote (bleed) and device: it takes the slide's main image slot.
+
 ## Choosing between similar archetypes
 - Numbers that stand alone → **kpi**; numbers over time or by category → **chart**.
 - Ordered steps → **process**; dated milestones → **timeline**; equal options/features → **cards**.
 - Before/after, us/them, old/new → **comparison**.
-- A person's words → **quote**; your own claim → **statement**.
+- A person's words → **quote**; several customers → **testimonials**; your own claim → **statement**.
+- Exact figures to compare across rows → **table**; one figure that shrinks stage by stage → **funnel**.
+- Options judged on two criteria → **matrix**; strengths/weaknesses/opportunities/threats → **matrix** `swot`.
+- Before/after with two photos or two states → **beforeafter**; a list of old vs new points → **comparison**.
+- Dated milestones in one line → **timeline**; several workstreams over periods → **roadmap**.
+- Layers that build on each other → **pyramid**; who reports to whom → **org**.
+- A product screen → **device** (or image-text with `fit: contain`); client names → **logos**.

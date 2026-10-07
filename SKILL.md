@@ -1,6 +1,6 @@
 ---
 name: podium
-description: Podium · Deck Maker (פודיום · בונה המצגות) — turn a short brief into a designed, on-brand, animated PowerPoint deck (.pptx) in English or Hebrew (full RTL). Writes the storyline, picks from 20 original slide archetypes with bold/editorial layouts (cover, statement, section, agenda, KPI, process, timeline, comparison, cards, image+text, quote, team, real-data chart, pricing, gallery, closing, essay, case study, detailed points, FAQ), applies the brand's colours/fonts/logo (from a website or a brand file), generates or places images and cut-outs, adds subtle motion, then renders every slide and checks it before delivery. Use when a marketer or anyone asks for a presentation, deck, pitch, keynote, board deck, webinar or lesson slides, sales deck, "מצגת", or wants slides "in our brand" from a brief.
+description: Podium · Deck Maker (פודיום · בונה המצגות) — turn a short brief into a designed, on-brand, animated PowerPoint deck (.pptx) in English or Hebrew (full RTL). Writes the storyline, picks from 31 original slide archetypes with bold/editorial/soft layouts (cover, statement, section, agenda, KPI, process, timeline, comparison, cards, image+text, quote, team, real-data chart, pricing, gallery, closing, essay, case study, detailed points, FAQ, native table, funnel, 2x2 matrix / SWOT, org chart, roadmap, laptop/phone device mock-up, testimonials, logo wall, before/after, pyramid, video), applies the brand's colours/fonts/logo (from a website or a brand file), generates or places images, cut-outs and looping video clips, adds subtle motion, then renders every slide and checks it before delivery. Use when a marketer or anyone asks for a presentation, deck, pitch, keynote, board deck, webinar or lesson slides, sales deck, "מצגת", or wants slides "in our brand" from a brief.
 ---
 
 # Podium · Deck Maker · פודיום
@@ -54,7 +54,7 @@ Pick a frame from `references/storylines.md`. Write the outline as one line per 
 
 Photo slides on light brands: `"tone": "inverse"` dims the photo with the dark brand colour (cinematic, light type) instead of washing it with the light ground. `"flip": false` (per slide, or per image dict) keeps a photo unmirrored in Hebrew decks; `focus` is always in the original image's coordinates.
 
-Variants: cover `type|image|split|block` · statement `block` (+`ghost`) · section `ghost|base` · kpi `hero|bars|base` (bars only with real `weights`) · cards `rows` · image-text `framed|base` (+`mask` arch|circle|round) · comparison `split` (+`left_headline`) · closing `split|block` · process `stairs` · timeline `band` (≤6) · agenda `split` (≤7) · team `circles` · gallery `mosaic` · quote `bleed` (needs `image`).
+Variants: cover `type|image|split|block` · statement `block` (+`ghost`) · section `ghost|base` · kpi `hero|bars|base` (bars only with real `weights`) · cards `rows` · image-text `framed|base` (+`mask` arch|circle|round) · comparison `split` (+`left_headline`) · closing `split|block` · process `stairs` · timeline `band` (≤6) · agenda `split` (≤7) · team `circles` · gallery `mosaic` · quote `bleed` (needs `image`) · matrix `swot` · device `laptop|phone` · video `full|framed`. The business types (table, funnel, matrix, org, roadmap, device, testimonials, logos, beforeafter, pyramid) restyle per art direction on their own: bold = solid fields and inverse bands, editorial = hairlines and outlines, soft = rounded light cards.
 
 Tone: `tone: base|inverse|accent` per slide. On light brands section and closing slides flip to the dark text colour automatically; dark brands stay dark. Use `accent` at most twice.
 
@@ -67,6 +67,13 @@ Tone: `tone: base|inverse|accent` per slide. On light brands section and closing
 - **API runner** (`gpt2-image` skill, needs `OPENAI_API_KEY`, about 4-17 cents an image): backgrounds `--model flare --quality medium --size 1536x1024` with clear negative space where the text goes. **Transparent cut-outs** need `--model sunburst --background transparent` (gpt-image-2.5; plain gpt-image-2 cannot do transparency). For a product shown on several slides, generate the cut-out first and pass it as `--ref` to every other shot so it stays identical. Keep one visual world (same light, grade, lens) in every prompt. Batch script: `examples/northwind/images/gen.py`.
 - Cut-outs: `section` has `cutout`; any slide takes `"overlays": [{"path": "x.png", "x": 9.0, "y": 1.2, "w": 3.0}]` (inches, LTR; mirrored in Hebrew).
 - Hebrew decks mirror photos and cut-outs so subjects face the text.
+
+**Video.** Any full-bleed photo slide can play a looping clip instead of a still: `"video": "clips/x.mp4"` on cover (image variant), statement, closing, image-text, quote (`bleed`), on `device` (the clip plays on the screen) and on the `video` archetype (`full`: full-bleed with a big line; `framed`: clip in a frame + caption and running time).
+- Where clips come from: AI video from the user's video skills (Kling, Seedance, Higgsfield: generate 5-10 s, 16:9, no text in the frame, a calm first frame), code-made motion from the motion-studio skill (titles, UI walk-throughs, data reveals), or their own footage / screen recordings.
+- Fields (on the slide, or inside `"video": {"path": ...}`): `poster` (the still shown before play, in previews, PDFs and the editor; default: a frame taken at 0.5 s, or `poster_at`), `loop` (default true), `autoplay` (default true: starts with the slide, alongside the first entrance effect), `muted` (default true), `audio` (default false: the sound track is dropped).
+- The engine re-encodes every clip to H.264 (≤1080p, about 8 Mbps, `+faststart`) with ffmpeg and caches it, so a 5 s clip adds about 5 MB. Keep clips short (4-10 s); they loop.
+- Videos never mirror in Hebrew decks and never take entrance animations; the frame around them stays still while the text builds in.
+- Rendered previews, PDF exports and thumbnails show the poster frame; the clip plays in PowerPoint's slideshow (and in `CreateVideo` exports).
 
 ### 6. Motion (on by default)
 - `"motion"`: `subtle` (default — content builds in automatically, title then each card/row/step in reading order; text units rise in with a short decelerating drift, photos fade, charts wipe up) · `presenter` (title appears, then one unit per click — live keynotes, workshops) · `none` (PDF, email, print). Per-slide override allowed.
@@ -89,6 +96,13 @@ For "detailed" decks use `text` (essay / columns + pull quote), `case` (challeng
 ## Notes on specific archetypes
 - `chart`: native, editable, bars start at 0, single-series bars are "clean" (no axis, big labels). `takeaway` = a figure ("−22%") or 2-6 words, never a sentence. Hebrew charts read right to left (categories and legend).
 - `closing`: `note` renders as a small card; give it one supporting sentence or leave it out.
+- `table`: a real PowerPoint table, editable cell by cell. Keep cells to figures and short labels; ≤4 columns puts the argument beside it, 5-7 runs full width. Highlight one column (the new quarter, your offer) or one row, never both.
+- `funnel` / `pyramid`: drawn from native shapes, labels on leaders beside the silhouette; the accent marks the stage or tier the slide is about.
+- `matrix`: name the quadrants by what to do ("Do first", "Skip"), not by the axis values. `swot` takes `items` per quadrant.
+- `roadmap`: `now` makes past work quiet automatically; use `highlight` on the one item the room must fund.
+- `device`: pass a real screenshot at the device's shape (laptop 16:10 or 16:9, phone about 9:19.5); a `video` plays on the screen instead.
+- `logos`: transparent PNG wordmarks; they are trimmed and balanced for optical weight, and set in one ink unless `mono: false`.
+- `testimonials` / `beforeafter`: real quotes and real photos of the same subject; the before/after photos are never mirrored.
 - `pricing` with one plan: the argument (`text` + up to 4 `points`) beside a full-height offer panel in the inverse ground (accent only on the price and the `cta` button). 2-3 plans: tall cards, the highlighted one in accent (raised with 3 plans); optional `badge` per plan.
 - Hebrew lines that contain Latin words or figures with symbols ("סבב A · 2026", "$1.2M") keep them in left-to-right order automatically (written as separate en-US runs).
 
@@ -97,5 +111,6 @@ For "detailed" decks use `text` (essay / columns + pull quote), `case` (challeng
 - `examples/sparta-he/` — dark brand, Hebrew RTL, cinematic images and transparent cut-outs (+ `long-text.json`).
 - `examples/lumen/` — warm consumer brand built blind from a brief.
 - `examples/showcase/` — 8 complete decks across business & tech, Hebrew Israeli market, lifestyle & premium, courses & creators (each folder: brand.json + deck.json + images), plus two bilingual twins: `relay-pitch-he` (Hebrew of relay-pitch) and `beit-hapita-en` (English of beit-hapita) — same brand and images, the whole layout mirrors.
+- `examples/new-types-en/` and `examples/new-types-he/` — every business type plus video, in English (light brand) and Hebrew (dark brand, RTL); `make_assets.py` rebuilds their logos, phone screens and clips.
 - `examples/test-*/` — blind-test decks (Linear from its live website, Hebrew board deck, dark keynote with cut-outs).
 Rebuild any with `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`.

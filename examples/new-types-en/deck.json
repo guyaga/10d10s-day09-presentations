@@ -1,0 +1,153 @@
+{
+  "brand": "../../brands/example-northwind.json",
+  "lang": "en",
+  "art": "bold",
+  "title": "Q4 Operating Review",
+  "motion": "subtle",
+  "slides": [
+    {
+      "type": "cover", "kicker": "Operating review · Q4 2026",
+      "title": "Proof scales.\n*Promises don't.*",
+      "subtitle": "What the lane guarantee did in its first quarter, and where we take it next.",
+      "meta": ["Operations & Growth", "October 2026"]
+    },
+    {
+      "type": "video", "video": "clips/truck-push.mp4", "tone": "inverse",
+      "kicker": "Where we are",
+      "title": "412 lanes now\nrun on proof.",
+      "text": "Every one with its on-time rate published, every week.",
+      "notes": "Let the clip run for a beat before speaking."
+    },
+    {
+      "type": "table", "section": "Results", "kicker": "Lane performance",
+      "title": "The guaranteed lanes *pulled ahead* in every region",
+      "columns": ["Region", "Lanes", "On-time Q3", "On-time Q4", "Change", "Claims"],
+      "rows": [
+        ["Benelux", "118", "91.4%", "96.8%", "+5.4 pp", "3"],
+        ["France", "96", "89.0%", "95.1%", "+6.1 pp", "5"],
+        ["Germany", "84", "92.2%", "96.0%", "+3.8 pp", "2"],
+        ["Iberia", "61", "86.5%", "93.7%", "+7.2 pp", "6"],
+        ["Nordics", "53", "93.1%", "97.4%", "+4.3 pp", "1"],
+        ["All regions", "412", "90.3%", "95.9%", "+5.6 pp", "17"]
+      ],
+      "highlight_col": 3, "total": true,
+      "source": "Source: Northwind TMS, July to September 2026. Claims = guarantee payouts.",
+      "notes": "VERIFY: figures are illustrative for the test deck."
+    },
+    {
+      "type": "funnel", "section": "Results", "kicker": "From click to signed lane",
+      "title": "Proof pages move buyers down the funnel",
+      "stages": [
+        {"label": "Proof page visits", "value": "18,400", "text": "Organic and paid, all lanes"},
+        {"label": "Quote requests", "value": "2,950", "text": "Form or 15-minute call"},
+        {"label": "Lane reviews", "value": "740", "text": "Ops walks the buyer through the data"},
+        {"label": "Signed lanes", "value": "212", "text": "First load within 60 days"}
+      ],
+      "notes": "VERIFY: funnel numbers."
+    },
+    {
+      "type": "matrix", "section": "Next", "kicker": "Where to invest",
+      "title": "Four bets, one clear first move",
+      "text": "We scored every Q1 idea on revenue impact and on the effort it takes ops to run it.",
+      "x_axis": "Effort", "y_axis": "Impact",
+      "quadrants": [
+        {"tag": "Plan", "title": "Lane guarantees for reefer", "text": "Big upside, but cold-chain sensors must be live in every truck first."},
+        {"tag": "Do first", "title": "Proof pages in French and German", "text": "Two regions, one template. Content is already there in the TMS."},
+        {"tag": "Skip", "title": "Custom dashboards per client", "text": "Heavy to build, and buyers told us the public page is enough."},
+        {"tag": "Fill in", "title": "Weekly proof email", "text": "Cheap to run, keeps signed lanes warm between reviews."}
+      ],
+      "highlight": 1
+    },
+    {
+      "type": "matrix", "variant": "swot", "section": "Next", "kicker": "Position check",
+      "title": "Where the guarantee stands after one quarter",
+      "quadrants": [
+        {"items": ["Public on-time data per lane", "Ops team trusted by buyers", "Claims cost under 0.4% of revenue"]},
+        {"items": ["Iberia still below 94%", "Proof pages only in English", "Manual weekly reporting"]},
+        {"items": ["Reefer lanes in Q2", "Two competitors still sell on price", "Buyers ask for API access"]},
+        {"items": ["A rival copies the guarantee", "Driver shortage in the south", "Fuel surcharges in Q1"]}
+      ],
+      "highlight": 2
+    },
+    {
+      "type": "org", "section": "Next", "kicker": "Who owns it",
+      "title": "One owner per promise",
+      "text": "Each lead signs off the numbers their team publishes.",
+      "root": {"name": "Dana Levi", "role": "VP Growth", "photo": "images/portrait-1.jpg"},
+      "reports": [
+        {"name": "Omer Katz", "role": "Lane data", "photo": "images/portrait-2.jpg",
+         "children": [{"name": "Lior Ben-Ami", "role": "Data engineer"}, {"name": "Nina Ross", "role": "Analyst"}]},
+        {"name": "Maya Ron", "role": "Customer stories", "photo": "images/portrait-3.jpg",
+         "children": [{"name": "Tom Weiss", "role": "Video producer"}, {"name": "Ada Kim", "role": "Writer"}, {"name": "Ravi Shah", "role": "Designer"}]},
+        {"name": "Jonas Berg", "role": "Ops guarantee",
+         "children": [{"name": "Eva Lind", "role": "Claims"}, {"name": "Paul Nagy", "role": "Planner"}, {"name": "Iris Cohen", "role": "Planner"}]},
+        {"name": "Sara Malik", "role": "Sales enablement",
+         "children": [{"name": "Ben Ortiz", "role": "Sales engineer"}, {"name": "Lea Hart", "role": "Trainer"}]}
+      ],
+      "highlight": [2]
+    },
+    {
+      "type": "roadmap", "section": "Next", "kicker": "The next three quarters",
+      "title": "Roadmap: proof everywhere by Q2",
+      "periods": ["Q3 2026", "Q4 2026", "Q1 2027", "Q2 2027"],
+      "now": 1.4,
+      "lanes": [
+        {"name": "Proof pages", "items": [{"title": "English pages live", "from": 0, "to": 1}, {"title": "French + German", "from": 1, "to": 2, "highlight": true}, {"title": "All 9 languages", "from": 2, "to": 4}]},
+        {"name": "Guarantee", "items": [{"title": "Dry freight lanes", "from": 0, "to": 2}, {"title": "Reefer pilot", "from": 2, "to": 3}, {"title": "Reefer at scale", "from": 3, "to": 4}]},
+        {"name": "Reporting", "items": [{"title": "Weekly report, manual", "from": 0, "to": 1}, {"title": "Automated from the TMS", "from": 1, "to": 3}, {"title": "Client API", "from": 3, "to": 4}]}
+      ]
+    },
+    {
+      "type": "device", "variant": "laptop", "video": "clips/lane-report.mp4", "image": "images/lane-report.png",
+      "section": "Product", "kicker": "The weekly report",
+      "title": "The report builds itself",
+      "text": "Every Monday the TMS writes the lane report as slides, in our brand, before the first meeting.",
+      "bullets": ["On-time rate per lane, week over week", "Claims and their cause", "One page per region"]
+    },
+    {
+      "type": "device", "variant": "phone", "image": "images/phone-lane.png", "image_side": "right",
+      "section": "Product", "kicker": "For drivers and buyers",
+      "title": "The same number in every pocket",
+      "text": "Buyers check their lane on the phone; drivers see what the promise means for today's load."
+    },
+    {
+      "type": "testimonials", "section": "Proof", "kicker": "What buyers say",
+      "title": "Three buyers, one theme",
+      "quotes": [
+        {"quote": "I stopped asking for references. The lane page answers the question before I ask it.", "name": "Hannah Vogel", "role": "Head of logistics, mid-market retailer", "photo": "images/portrait-3.jpg"},
+        {"quote": "The guarantee made the switch an easy sell to our CFO.", "name": "Marc Dubois", "role": "Supply chain lead, food producer"},
+        {"quote": "We moved two lanes in October and a third in November.", "name": "Sofia Almeida", "role": "Procurement, parts distributor"}
+      ],
+      "notes": "VERIFY: quotes are placeholders for the test deck."
+    },
+    {
+      "type": "logos", "section": "Proof", "kicker": "Signed this quarter",
+      "title": "New lanes, from teams who had a choice",
+      "text": "All eight compared at least two carriers before signing.",
+      "stat": {"value": "212", "label": "lanes signed in Q4 under the guarantee"},
+      "logos": ["images/logos/halcyon.png", "images/logos/ostra.png", "images/logos/pinecrest.png", "images/logos/kite.png",
+                "images/logos/meridian.png", "images/logos/lumenhaus.png", "images/logos/brightwater.png", "images/logos/arcadia.png"]
+    },
+    {
+      "type": "beforeafter", "section": "Proof", "kicker": "How a quote works now",
+      "title": "From adjectives to evidence",
+      "before": {"title": "Quote on promises", "items": ["“Fast and reliable” in every deck", "References on request", "Discount to close", "Three weeks to sign"]},
+      "after": {"title": "Quote on proof", "items": ["Live on-time rate for the exact lane", "Guarantee in writing", "Full price, no discount", "Nine days to sign"]},
+      "caption": "Median time to signature, Q3 vs Q4 2026."
+    },
+    {
+      "type": "pyramid", "section": "Next", "kicker": "What we build on",
+      "title": "The guarantee only stands on clean data",
+      "tiers": [
+        {"title": "Trust", "text": "Buyers sign on the number, not the pitch."},
+        {"title": "The guarantee", "text": "We pay when a load is late. In writing, per lane."},
+        {"title": "Public proof pages", "text": "Every lane's on-time rate, updated weekly."},
+        {"title": "Clean lane data", "text": "One source of truth in the TMS, audited monthly by ops."}
+      ]
+    },
+    {
+      "type": "closing", "kicker": "The decision", "title": "Fund French and German.", "title2": "Live in Q1.",
+      "contacts": [["Owner", "Dana Levi"], ["Budget", "€140k"], ["Review", "Week 6, Q1"]]
+    }
+  ]
+}
