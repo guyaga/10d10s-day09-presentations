@@ -1,0 +1,11 @@
+{
+  "name": "קוד בעיר",
+  "label": "קוד בעיר",
+  "mode": "light",
+  "colors": {"bg": "#FFFFFF", "text": "#0B3954", "accent": "#00A6A6", "accent_text": "#FFFFFF"},
+  "fonts": {"heading": "Heebo", "body": "Assistant", "he_heading": "Heebo", "he_body": "Assistant"},
+  "radius": 0.1,
+  "art": "editorial",
+  "voice": "ענייני, מכבד, ברור לחברי מועצה. נתונים לפני סופרלטיבים, משפטים קצרים.",
+  "rules": ["טורקיז רק לנתון או למילה המרכזיים"]
+}

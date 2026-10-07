@@ -1,0 +1,271 @@
+{
+  "brand": "brand.json",
+  "lang": "en",
+  "title": "Series A · 2026",
+  "density": "light",
+  "art": "bold",
+  "motion": "subtle",
+  "transition": "fade",
+  "slides": [
+    {
+      "type": "cover",
+      "variant": "image",
+      "image": "images/cover.jpg",
+      "dim": 0.35,
+      "focus": [
+        0.7,
+        0.5
+      ],
+      "kicker": "Series A · 2026",
+      "title": "Support that\n*resolves itself.*",
+      "subtitle": "Relay is the AI platform that closes customer tickets end to end.",
+      "notes": "Open with the one-line promise. Relay does not draft answers for agents; it resolves the ticket."
+    },
+    {
+      "type": "statement",
+      "kicker": "The problem",
+      "title": "Most tickets\ndon't need a person.\nThey still *wait for one.*",
+      "text": "Support teams scale by hiring. Queues grow faster than headcount.",
+      "notes": "VERIFY: framing of the problem is ours, no figure given in the brief.",
+      "variant": "block"
+    },
+    {
+      "type": "kpi",
+      "variant": "hero",
+      "kicker": "What Relay does today",
+      "section": "Product",
+      "title": "Closed with *no human*",
+      "metrics": [
+        {
+          "value": "61",
+          "unit": "%",
+          "label": "Of all tickets, closed end to end by Relay"
+        },
+        {
+          "value": "39",
+          "unit": "%",
+          "label": "Reach your team, with full context"
+        }
+      ],
+      "highlight": [
+        0
+      ]
+    },
+    {
+      "type": "image-text",
+      "image": "images/signal.jpg",
+      "image_side": "right",
+      "focus": [
+        0.45,
+        0.6
+      ],
+      "kicker": "How it works",
+      "section": "Product",
+      "title": "One layer between\nyour customers\nand your *queue*",
+      "text": "Relay reads every incoming ticket, acts in the tools your team already uses, and only routes what truly needs a person.",
+      "bullets": [
+        "Resolves, not just replies",
+        "Hands off with full context"
+      ],
+      "notes": "VERIFY: product description is generic; confirm wording with the product team."
+    },
+    {
+      "type": "process",
+      "variant": "stairs",
+      "kicker": "A ticket's path",
+      "section": "Product",
+      "title": "From inbox to *closed*",
+      "steps": [
+        {
+          "title": "Read",
+          "text": "Understands intent and account context."
+        },
+        {
+          "title": "Decide",
+          "text": "Resolve now or route to a person."
+        },
+        {
+          "title": "Act",
+          "text": "Takes the action in your own tools."
+        },
+        {
+          "title": "Close",
+          "text": "Confirms with the customer, logs the case."
+        }
+      ],
+      "highlight": [
+        3
+      ],
+      "notes": "VERIFY: step names and descriptions are illustrative."
+    },
+    {
+      "type": "comparison",
+      "variant": "split",
+      "kicker": "Why it wins",
+      "section": "Product",
+      "left_headline": "Answer bots",
+      "title": "Relay",
+      "left": {
+        "title": "Typical support AI",
+        "items": [
+          "Suggests a reply",
+          "Human still closes the case",
+          "Cost grows with volume"
+        ]
+      },
+      "right": {
+        "title": "With Relay",
+        "items": [
+          "Resolves the ticket",
+          "61% never reach a human",
+          "People take the hard cases"
+        ]
+      },
+      "notes": "VERIFY: left column is a generic category description, no named competitor."
+    },
+    {
+      "type": "chart",
+      "chart": "column",
+      "kicker": "Traction",
+      "section": "Business",
+      "title": "ARR grew *4x*\nin 12 months",
+      "text": "Annual recurring revenue by quarter, last four quarters, $M.",
+      "categories": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4"
+      ],
+      "series": [
+        {
+          "name": "ARR ($M)",
+          "values": [
+            1.2,
+            1.9,
+            3.1,
+            4.8
+          ]
+        }
+      ],
+      "highlight": 3,
+      "format": "\"$\"0.0\"M\"",
+      "takeaway": "$4.8M",
+      "takeaway_label": "ARR today, from $1.2M a year ago"
+    },
+    {
+      "type": "kpi",
+      "kicker": "Retention",
+      "section": "Business",
+      "title": "Customers stay and *spend more*",
+      "metrics": [
+        {
+          "value": "138",
+          "unit": "%",
+          "label": "Net revenue retention"
+        },
+        {
+          "value": "43",
+          "label": "Customers on the platform"
+        },
+        {
+          "value": "6",
+          "label": "Of them public companies"
+        }
+      ],
+      "highlight": [
+        0
+      ]
+    },
+    {
+      "type": "statement",
+      "image": "images/team.jpg",
+      "dim": 0.45,
+      "kicker": "The team",
+      "section": "Company",
+      "title": "18 people.\nOne job:\n*fewer tickets.*",
+      "text": "Founded in 2024 in Tel Aviv.",
+      "width": 7
+    },
+    {
+      "type": "chart",
+      "chart": "doughnut",
+      "kicker": "The round",
+      "section": "The ask",
+      "title": "Where the\n*$12M* goes",
+      "text": "Use of Series A funds.",
+      "categories": [
+        "Product",
+        "Go-to-market",
+        "Infrastructure"
+      ],
+      "series": [
+        {
+          "name": "Use of funds",
+          "values": [
+            0.5,
+            0.3,
+            0.2
+          ]
+        }
+      ],
+      "highlight": 0,
+      "format": "0%",
+      "takeaway": "50%",
+      "takeaway_label": "of the round goes into product"
+    },
+    {
+      "type": "timeline",
+      "kicker": "So far",
+      "section": "The ask",
+      "title": "Two years in,\nready to *scale*",
+      "events": [
+        {
+          "when": "2024",
+          "title": "Founded",
+          "text": "Tel Aviv"
+        },
+        {
+          "when": "A year ago",
+          "title": "$1.2M ARR",
+          "text": "Annual recurring revenue"
+        },
+        {
+          "when": "Today",
+          "title": "$4.8M ARR",
+          "text": "43 customers, 138% NRR"
+        },
+        {
+          "when": "Next",
+          "title": "Series A",
+          "text": "$12M to scale"
+        }
+      ],
+      "highlight": [
+        3
+      ]
+    },
+    {
+      "type": "closing",
+      "image": "images/city.jpg",
+      "dim": 0.45,
+      "kicker": "The ask",
+      "title": "Lead our",
+      "title2": "Series A.",
+      "contacts": [
+        [
+          "Raising",
+          "$12M Series A"
+        ],
+        [
+          "Founded",
+          "2024 · Tel Aviv"
+        ],
+        [
+          "Contact",
+          "founders@relay.example"
+        ]
+      ],
+      "notes": "PLACEHOLDER: replace the contact email."
+    }
+  ]
+}

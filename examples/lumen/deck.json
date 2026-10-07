@@ -1,0 +1,204 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "slides": [
+  {
+   "type": "cover",
+   "image": "images/cover.jpg",
+   "kicker": "The Lumen office plan",
+   "title": "Good coffee,\n*every day.*",
+   "subtitle": "Fresh beans weekly, a barista every month, and a clear view of what your team drinks.",
+   "notes": "Open with the promise. We are here to talk about one perk your whole team uses every single day."
+  },
+  {
+   "type": "statement",
+   "image": "images/capsules.jpg",
+   "dim": 0.5,
+   "width": 9,
+   "kicker": "The office coffee today",
+   "title": "Everyone drinks it.\nNobody loves it.",
+   "text": "Capsules are easy, but they cost a lot and taste the same every day.",
+   "notes": "The capsule machine is the default in most tech offices. Convenient, but per-cup cost is high and nobody talks about it as a perk."
+  },
+  {
+   "type": "cards",
+   "kicker": "The plan",
+   "title": "One plan,\n*three parts*",
+   "cards": [
+    {
+     "title": "Fresh beans, weekly",
+     "text": "Specialty beans delivered to your office every week, so coffee is always fresh."
+    },
+    {
+     "title": "A barista, monthly",
+     "text": "A barista visits every month to brew, teach and keep the setup dialled in."
+    },
+    {
+     "title": "A clear dashboard",
+     "text": "See how much your team drinks, office by office, week by week."
+    }
+   ],
+   "notes": "Three parts, one monthly price. Walk through each card briefly."
+  },
+  {
+   "type": "image-text",
+   "image": "images/barista.jpg",
+   "image_side": "left",
+   "kicker": "The monthly visit",
+   "title": "A barista in your office, every month",
+   "text": "More than a coffee break. It is a small moment your team looks forward to.",
+   "bullets": [
+    "Brews and serves on site",
+    "Tunes grind and recipes",
+    "Answers every coffee question"
+   ],
+   "notes": "The barista visit is what people remember. It turns coffee into a shared moment, not just a machine in the corner."
+  },
+  {
+   "type": "process",
+   "kicker": "Getting started",
+   "title": "Up and running in four steps",
+   "steps": [
+    {
+     "title": "Sign up",
+     "text": "Tell us your headcount and start date."
+    },
+    {
+     "title": "First delivery",
+     "text": "Fresh beans arrive, then every week after."
+    },
+    {
+     "title": "First visit",
+     "text": "Your barista comes in and sets the routine."
+    },
+    {
+     "title": "Track it",
+     "text": "Follow consumption on your dashboard."
+    }
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "Keep this simple: HR signs up, we handle the rest.",
+   "note": "Plans start at 20 employees. We handle the rest."
+  },
+  {
+   "type": "kpi",
+   "tone": "inverse",
+   "kicker": "Pilot results",
+   "title": "People actually use it",
+   "text": "We ran the plan in three offices before launching it.",
+   "metrics": [
+    {
+     "value": "87%",
+     "label": "of employees used it weekly"
+    },
+    {
+     "value": "3",
+     "label": "pilot offices"
+    }
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "87% weekly use across the three pilot offices. That is the number to remember."
+  },
+  {
+   "type": "comparison",
+   "kicker": "Capsules vs. Lumen",
+   "title": "A better cup, side by side",
+   "left": {
+    "title": "Capsule machine",
+    "items": [
+     "Paid per pod, cost grows with use",
+     "The same few flavours every day",
+     "A pile of single-use pods",
+     "No view of what gets used"
+    ]
+   },
+   "right": {
+    "title": "Lumen office plan",
+    "items": [
+     "One price per employee",
+     "Fresh specialty beans every week",
+     "A barista visit every month",
+     "A dashboard of real consumption"
+    ]
+   },
+   "notes": "Contrast the experience, not just the price.",
+   "left_headline": "Same pod, every day"
+  },
+  {
+   "type": "chart",
+   "kicker": "Pilot results",
+   "title": "Better coffee, lower spend",
+   "text": "Coffee spend in the pilot offices, with capsules set to 100.",
+   "chart": "column",
+   "categories": [
+    "Capsules",
+    "Lumen"
+   ],
+   "series": [
+    {
+     "name": "Coffee spend (index)",
+     "values": [
+      100,
+      78
+     ]
+    }
+   ],
+   "highlight": 1,
+   "takeaway": "−22%",
+   "takeaway_label": "Coffee spend vs. capsules",
+   "notes": "Across the three pilot offices, coffee spend fell 22% compared with capsules."
+  },
+  {
+   "type": "pricing",
+   "kicker": "Pricing",
+   "title": "20 people,\n*380 EUR* a month",
+   "plans": [
+    {
+     "name": "Office plan",
+     "price": "19 EUR",
+     "period": "per employee, per month",
+     "features": [
+      "Fresh beans delivered weekly",
+      "A barista visit every month",
+      "Consumption dashboard",
+      "Minimum 20 employees"
+     ],
+     "cta": "Book an intro call"
+    }
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "19 EUR per employee per month, minimum 20 employees. No extra fees to mention unless asked.",
+   "text": "One price per employee covers beans, the monthly barista visit and the dashboard.",
+   "points": [
+    "Minimum 20 employees",
+    "87% of pilot employees used it weekly",
+    "Pilot offices spent 22% less than on capsules"
+   ]
+  },
+  {
+   "type": "closing",
+   "kicker": "Next step",
+   "title": "Pick a start date.",
+   "title2": "We bring the beans.",
+   "contacts": [
+    [
+     "Email",
+     "hello@lumencoffee.example"
+    ],
+    [
+     "Web",
+     "lumencoffee.example"
+    ]
+   ],
+   "notes": "The ask: choose a start date for your office. We handle delivery and the first barista visit."
+  }
+ ],
+ "title": "Office plan 2026",
+ "art": "bold"
+}

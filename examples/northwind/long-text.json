@@ -1,0 +1,32 @@
+{
+  "brand": "../../brands/example-northwind.json",
+  "lang": "en",
+  "title": "Q3 marketing plan",
+  "slides": [
+    {"type": "text", "variant": "essay", "kicker": "Why we are changing", "title": "Adjectives stopped working",
+     "lead": "Every carrier in our segment now says the same three words. Buyers have learned to ignore them.",
+     "body": "In April and May we interviewed 24 logistics buyers who chose a competitor over us. Not one of them mentioned price as the main reason. What they described instead was doubt: they could not tell which carrier would actually deliver on time, so they picked the one they already knew.\n\nOur own data says we are on time on 94% of shipments across our top 20 lanes. That is a strong number, but nobody outside the company has ever seen it. We keep it in a dashboard and talk about being \"fast and reliable\" on the website instead.\n\nThe plan for Q3 is simple: we stop describing ourselves and start publishing the evidence. Every lane gets a public page with its real on-time rate, updated every week, and a written guarantee for the lanes where we are strongest."},
+    {"type": "text", "variant": "columns", "kicker": "What we heard", "title": "Buyers want proof before the first call",
+     "body": ["The strongest pattern in the interviews was timing. Buyers make up their minds before they talk to sales. By the time they book a demo, they have usually narrowed the list to two carriers, and the demo only confirms a choice they already made.",
+              "That means our first impression happens on a page we do not control: a comparison site, a peer's recommendation, or our homepage. None of those currently show a single number about performance.",
+              "Several buyers described the same test. They ask a carrier for last month's on-time rate on one specific lane. Carriers that answer quickly and in writing make the shortlist; carriers that send a brochure do not.",
+              "Publishing lane data passes that test before the buyer even asks. It also gives sales a reason to call that is about the customer's lane, not about us."],
+     "quote": "Show me last month on my lane and you get the first shipment.", "quote_by": "Head of logistics, mid-market retailer"},
+    {"type": "case", "kicker": "Pilot", "title": "Rotterdam to Lyon: what happened when we published the rate",
+     "metric": {"value": "+38%", "label": "qualified demos on the lane, 8 weeks"},
+     "challenge": "Rotterdam to Lyon is one of our best lanes, with a 96% on-time rate, but it was losing bids to two larger carriers. Buyers saw us as the smaller, riskier option and asked for discounts before they would even try us.",
+     "approach": "We built one public proof page for the lane with the weekly on-time rate, the last 12 weeks as a chart, and a written guarantee: if a guaranteed shipment is late, it is free. Sales sent the link instead of a deck in every first email.",
+     "result": "Qualified demos on the lane rose 38% in eight weeks, and three of the four new accounts signed without a discount. The guarantee was triggered twice and cost less than one discount would have."},
+    {"type": "bullets", "kicker": "How we run it", "title": "Five rules for the proof pages",
+     "points": [{"lead": "Real numbers only", "text": "Every figure comes straight from the shipment system. If a lane has a bad week, the page shows it."},
+                {"lead": "Updated every Monday", "text": "A page that is three weeks old looks like hiding something. The update is automated, not manual."},
+                {"lead": "One lane per page", "text": "Buyers search for their own route. A page per lane answers their real question directly."},
+                {"lead": "Guarantee in writing", "text": "The guarantee terms sit on the page, in plain language, with no forms to claim it."},
+                {"lead": "Sales links, not decks", "text": "First emails carry the lane link. The deck comes later, if at all."}]},
+    {"type": "faq", "kicker": "Questions we expect", "title": "What the board will ask",
+     "items": [{"q": "What if a lane has a bad month?", "a": "The page shows it. Hiding a bad month would undo the whole idea; we add a short note on what caused it and what changed."},
+               {"q": "Will competitors copy this?", "a": "Probably, but only carriers with good numbers can. That narrows the field to the ones buyers should compare us with anyway."},
+               {"q": "How much does the guarantee cost?", "a": "In the pilot it cost less than a single standard discount. We cap it at the guaranteed lanes and review it every quarter."},
+               {"q": "Who owns the data quality?", "a": "Omer Katz in the data team owns the pipeline; operations signs off on any manual correction before it goes live."}]}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Ledgerline",
+  "label": "LEDGERLINE",
+  "mode": "light",
+  "colors": {"bg": "#F7F6F1", "text": "#10233D", "accent": "#2F6BFF", "accent_text": "#FFFFFF", "surface": "#EFEDE5", "muted": "#5C6878", "line": "#D9D6CC"},
+  "fonts": {"heading": "Newsreader", "body": "Inter", "he_heading": "Heebo", "he_body": "Heebo"},
+  "radius": 0.08,
+  "art": "editorial",
+  "voice": "Measured, exact, board-ready. Full sentences, numbers with their comparison, risks stated plainly.",
+  "rules": ["Paper ground, navy ink, cobalt only for the figure or line that matters", "Type-led; images calm and rare"]
+}

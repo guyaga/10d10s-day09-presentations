@@ -1,0 +1,24 @@
+{
+  "name": "Beit HaPita",
+  "label": "BEIT HAPITA",
+  "mode": "light",
+  "colors": {
+    "bg": "#FFF6EA",
+    "text": "#2A1A12",
+    "accent": "#E4572E",
+    "accent_text": "#FFFFFF"
+  },
+  "fonts": {
+    "heading": "Rubik",
+    "body": "Heebo",
+    "he_heading": "Rubik",
+    "he_body": "Heebo"
+  },
+  "radius": 0.25,
+  "art": "bold",
+  "voice": "Warm and direct, kitchen professionals. Short sentences, real numbers only, no inflated promises.",
+  "rules": [
+    "Orange only on the number or word that matters",
+    "Warm photos of food, the taboon oven and people"
+  ]
+}

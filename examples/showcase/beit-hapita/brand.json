@@ -1,0 +1,11 @@
+{
+  "name": "בית הפיתה",
+  "label": "בית הפיתה",
+  "mode": "light",
+  "colors": {"bg": "#FFF6EA", "text": "#2A1A12", "accent": "#E4572E", "accent_text": "#FFFFFF"},
+  "fonts": {"heading": "Rubik", "body": "Heebo", "he_heading": "Rubik", "he_body": "Heebo"},
+  "radius": 0.25,
+  "art": "bold",
+  "voice": "חם, ישיר, של אנשי מקצוע ממטבח. משפטים קצרים, מספרים אמיתיים בלבד, בלי הבטחות מנופחות.",
+  "rules": ["כתום רק למספר או למילה שחשובים", "צילומים חמים של אוכל, טאבון ואנשים"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Noa Ben-Ami",
+  "label": "NOA BEN-AMI",
+  "mode": "light",
+  "colors": {"bg": "#FDF8F3", "text": "#1F1A17", "accent": "#D96C8A", "accent_text": "#FFFFFF"},
+  "fonts": {"heading": "DM Serif Display", "body": "DM Sans"},
+  "radius": 0.3,
+  "art": "editorial",
+  "voice": "Warm, curious, first-person, unhurried. Short sentences. Numbers stated plainly.",
+  "rules": ["Rose marks one thing per slide", "Photos carry the mood; type stays calm"]
+}

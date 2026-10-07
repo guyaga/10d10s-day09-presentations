@@ -1,0 +1,114 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "title": "Nocturne · Launch",
+ "motion": "presenter",
+ "transition": "fade",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "image",
+   "image": "images/cover-wide.jpg",
+   "dim": 0.35,
+   "kicker": "Halden presents",
+   "title": "Nocturne*.*",
+   "subtitle": "Silence, by Halden.",
+   "notes": "Lights down. Let the image sit for a beat before speaking.\nGood evening. Tonight we want to give you something rare: quiet. This is Nocturne, the new noise-cancelling headphone from Halden."
+  },
+  {
+   "type": "statement",
+   "image": "images/city.jpg",
+   "dim": 0.45,
+   "width": 7,
+   "kicker": "The problem",
+   "title": "The world\ngot *louder.*",
+   "notes": "Think about your day. Traffic, trains, open offices, other people's calls. We never chose that noise, it just moved in.\nWe built Nocturne to give you a way out of it, whenever you want one."
+  },
+  {
+   "type": "section",
+   "number": "01",
+   "kicker": "Introducing",
+   "title": "Nocturne",
+   "cutout": "images/cut-nocturne.png",
+   "notes": "Pause. Let them look at it.\nMatte graphite, a thin ring of brushed copper, soft leather. No logo shouting at you. It is designed to disappear into the night, and to make the night disappear around you.",
+   "tone": "base",
+   "cutout_x": 7.6,
+   "cutout_y": 0.9,
+   "cutout_w": 4.6
+  },
+  {
+   "type": "image-text",
+   "image": "images/detail.jpg",
+   "image_side": "left",
+   "kicker": "The detail",
+   "title": "Made for\nthe *long dark.*",
+   "notes": "Every surface you touch was chosen for long sessions: soft leather cushions, a copper ring that catches the light, sliders that move without a sound.\nThis is a headphone you forget you are wearing."
+  },
+  {
+   "type": "kpi",
+   "kicker": "Lighter, longer",
+   "title": "Built to stay on",
+   "highlight": [
+    0
+   ],
+   "metrics": [
+    {
+     "value": "40 h",
+     "label": "battery on one charge"
+    },
+    {
+     "value": "28 g",
+     "label": "lighter than before"
+    }
+   ],
+   "notes": "Two numbers matter tonight.\nForty hours of battery on a single charge. That is a full week of commuting, or a flight to Tokyo and back.\nAnd it is 28 grams lighter than our previous model. You feel that in the third hour, not the first minute.",
+   "motion": "subtle"
+  },
+  {
+   "type": "statement",
+   "image": "images/train.jpg",
+   "dim": 0.35,
+   "width": 7,
+   "kicker": "The feeling",
+   "title": "Press play.\nThe city\n*fades.*",
+   "notes": "This is the moment we designed for. The last train home, the city still rushing past, and you somewhere else entirely.\nPress play. Everything else goes quiet."
+  },
+  {
+   "type": "pricing",
+   "kicker": "Availability",
+   "title": "Yours from\n*1 March.*",
+   "plans": [
+    {
+     "name": "Nocturne",
+     "price": "399 €",
+     "period": "Ships 1 March",
+     "features": [
+      "40-hour battery",
+      "28 g lighter than before",
+      "Active noise cancelling"
+     ]
+    }
+   ],
+   "notes": "Nocturne is 399 euros and ships on the first of March.\n[Before the event: confirm whether pre-orders open tonight and where people can order. If yes, say it here.]"
+  },
+  {
+   "type": "closing",
+   "image": "images/cover-wide.jpg",
+   "dim": 0.45,
+   "kicker": "Halden Nocturne",
+   "title": "Hear",
+   "title2": "the dark.",
+   "contacts": [
+    [
+     "Price",
+     "399 €"
+    ],
+    [
+     "Ships",
+     "1 March"
+    ]
+   ],
+   "notes": "Thank you. Nocturne is here. Go and hear the dark.\nLeave this slide up while people move to the demo tables."
+  }
+ ]
+}

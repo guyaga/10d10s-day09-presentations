@@ -1,0 +1,12 @@
+{
+  "name": "Maison Kerem",
+  "label": "MAISON KEREM",
+  "mode": "light",
+  "colors": {"bg": "#EFEAE2", "text": "#2C2A26", "accent": "#9C7A4F", "accent_text": "#FFFFFF"},
+  "fonts": {"heading": "Playfair Display", "body": "Inter", "he_heading": "Heebo", "he_body": "Heebo"},
+  "radius": 0.12,
+  "shapes": {"photo": "arch"},
+  "art": "soft",
+  "voice": "Quiet, assured, unhurried. Few words, precise facts, no superlatives.",
+  "rules": ["Bronze only on the single detail that matters", "Arched photos, generous space, calm rhythm"]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "מגדלור",
+  "label": "מגדלור",
+  "mode": "light",
+  "colors": {
+    "bg": "#FBF8F2",
+    "text": "#14213D",
+    "accent": "#1A9E8F",
+    "accent_text": "#FFFFFF",
+    "muted": "#646B7A"
+  },
+  "fonts": {"heading": "Heebo", "body": "Assistant", "he_heading": "Heebo", "he_body": "Assistant"},
+  "radius": 0.14,
+  "voice": "חם, מכבד, ענייני. משפטים קצרים, בלי סופרלטיבים, מספרים אמיתיים בלבד.",
+  "rules": ["כחול־לילה נושא את הטקסט, טורקיז רק למספר או למילה שחשובים"]
+}

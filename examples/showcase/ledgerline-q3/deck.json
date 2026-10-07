@@ -1,0 +1,270 @@
+{
+  "brand": "brand.json",
+  "lang": "en",
+  "title": "Q3 2026 Business Review",
+  "density": "detailed",
+  "art": "editorial",
+  "motion": "none",
+  "transition": "fade",
+  "slides": [
+    {
+      "type": "cover",
+      "variant": "split",
+      "image": "images/office.jpg",
+      "focus": [
+        0.72,
+        0.6
+      ],
+      "kicker": "Board of Directors · Q3 2026",
+      "title": "A quarter of\n*compounding.*",
+      "subtitle": "Quarterly business review: revenue, margin, customers, risks and the plan for Q4."
+    },
+    {
+      "type": "agenda",
+      "kicker": "Contents",
+      "title": "In this review",
+      "text": "Prepared to be read before the meeting. Every figure is for Q3 2026 unless stated.",
+      "items": [
+        {
+          "title": "The quarter in one page",
+          "meta": "03"
+        },
+        {
+          "title": "Performance and revenue mix",
+          "meta": "04"
+        },
+        {
+          "title": "Customer story",
+          "meta": "07"
+        },
+        {
+          "title": "Retention",
+          "meta": "08"
+        },
+        {
+          "title": "Risks to watch",
+          "meta": "09"
+        },
+        {
+          "title": "Q4 priorities and board questions",
+          "meta": "10"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "variant": "essay",
+      "kicker": "Summary",
+      "section": "Overview",
+      "title": "The quarter\nin one page",
+      "lead": "Revenue reached $8.4M, up 22% on Q2, on $1.9B of payment volume.",
+      "body": [
+        "Q3 was our strongest quarter of the past year. Revenue grew from $6.9M in Q2 to $8.4M, continuing a run that started at $5.1M in Q4 2025. Gross margin was 71%, and monthly churn stayed at 0.8%.",
+        "Transaction fees remain the engine of the business at 64% of revenue, with subscriptions at 28% and FX at 8%. That concentration is a strength while volume grows, and the reason we treat the card-network fee increase in Q1 as the first risk on our list.",
+        "For Q4 we are asking the board to back three priorities: launching our EU entity, shipping the treasury product and hiring a VP Sales."
+      ]
+    },
+    {
+      "type": "kpi",
+      "kicker": "At a glance",
+      "section": "Performance",
+      "title": "Growth with *healthy* unit economics",
+      "text": "Q3 2026. Revenue change is quarter on quarter; churn is the monthly average for the quarter.",
+      "metrics": [
+        {
+          "value": "8.4",
+          "unit": "$M",
+          "label": "Revenue, up 22% on Q2"
+        },
+        {
+          "value": "71",
+          "unit": "%",
+          "label": "Gross margin"
+        },
+        {
+          "value": "1.9",
+          "unit": "$B",
+          "label": "Payment volume processed"
+        },
+        {
+          "value": "0.8",
+          "unit": "%",
+          "label": "Monthly customer churn"
+        }
+      ],
+      "highlight": [
+        0
+      ]
+    },
+    {
+      "type": "chart",
+      "chart": "column",
+      "kicker": "Revenue",
+      "section": "Performance",
+      "title": "Four quarters\nof *growth*",
+      "text": "Quarterly revenue, $M. Q3 2026 revenue was 65% above Q4 2025.",
+      "categories": [
+        "Q4 2025",
+        "Q1 2026",
+        "Q2 2026",
+        "Q3 2026"
+      ],
+      "series": [
+        {
+          "name": "Revenue ($M)",
+          "values": [
+            5.1,
+            5.9,
+            6.9,
+            8.4
+          ]
+        }
+      ],
+      "highlight": 3,
+      "format": "\"$\"0.0\"M\"",
+      "takeaway": "+22%",
+      "takeaway_label": "Q3 revenue vs Q2"
+    },
+    {
+      "type": "chart",
+      "chart": "doughnut",
+      "kicker": "Revenue mix",
+      "section": "Performance",
+      "title": "Fees earn\n*two thirds*",
+      "text": "Share of Q3 revenue by line. Subscriptions give us a recurring base; FX is still small.",
+      "categories": [
+        "Transaction fees",
+        "Subscriptions",
+        "FX"
+      ],
+      "series": [
+        {
+          "name": "Share of revenue",
+          "values": [
+            0.64,
+            0.28,
+            0.08
+          ]
+        }
+      ],
+      "highlight": 0,
+      "format": "0%",
+      "takeaway": "64%",
+      "takeaway_label": "of revenue from transaction fees"
+    },
+    {
+      "type": "case",
+      "kicker": "Customer story",
+      "section": "Customers",
+      "title": "From five days to *four hours*",
+      "challenge": "A mid-size logistics company paid hundreds of carriers and suppliers each month. Matching payments to invoices across bank exports and spreadsheets took its finance team five working days at every month end.",
+      "approach": "The team moved supplier payments onto Ledgerline. Each payment carries its invoice reference end to end, and matched records sync to the accounting system, so the team only reviews exceptions.",
+      "result": "Month-end reconciliation now takes about four hours instead of five days. The finance team closes the books faster and spends its time on exceptions and cash planning.",
+      "metric": {
+        "value": "4h",
+        "label": "Month-end reconciliation, down from 5 days"
+      },
+      "notes": "VERIFY: the approach details and the 'hundreds of carriers' scale are illustrative; the 5 days to 4 hours result is from the brief."
+    },
+    {
+      "type": "statement",
+      "image": "images/texture.jpg",
+      "dim": 0.55,
+      "kicker": "Retention",
+      "section": "Customers",
+      "title": "Churn of just\n*0.8%* a month.",
+      "text": "Customers who move their payments onto Ledgerline tend to stay. Retention is what lets volume compound."
+    },
+    {
+      "type": "bullets",
+      "kicker": "Risks",
+      "section": "Risks",
+      "title": "Two risks the board should *watch*",
+      "points": [
+        {
+          "lead": "Card-network fee increase in Q1.",
+          "text": "Transaction fees are 64% of our revenue, so higher network fees would press directly on our largest line and on gross margin, currently 71%."
+        },
+        {
+          "lead": "EU licensing timeline.",
+          "text": "Launching the EU entity depends on licensing approval. A slower timeline would delay EU revenue but not affect the existing business."
+        },
+        {
+          "lead": "What we are doing.",
+          "text": "Modelling pricing options for the fee change, and planning the EU launch so each step can move if the licence arrives later."
+        }
+      ],
+      "notes": "VERIFY: the mitigation line is a proposed framing; confirm with the CFO before sending."
+    },
+    {
+      "type": "process",
+      "kicker": "Q4 priorities",
+      "section": "Plan",
+      "title": "Three priorities *for Q4*",
+      "text": "What we will deliver before the next board meeting.",
+      "steps": [
+        {
+          "title": "Launch the EU entity",
+          "text": "Serve European customers directly, subject to licensing."
+        },
+        {
+          "title": "Ship treasury",
+          "text": "Widen revenue beyond transaction fees."
+        },
+        {
+          "title": "Hire a VP Sales",
+          "text": "Scale how we win larger accounts."
+        }
+      ],
+      "highlight": [
+        0
+      ],
+      "notes": "VERIFY: the one-line rationale under each priority is ours."
+    },
+    {
+      "type": "faq",
+      "kicker": "Board questions",
+      "section": "Plan",
+      "title": "Questions we expect",
+      "items": [
+        {
+          "q": "What drove the 22% growth?",
+          "a": "Revenue rose from $6.9M to $8.4M on $1.9B of payment volume. Transaction fees, 64% of revenue, moved with volume; subscriptions added a recurring 28%."
+        },
+        {
+          "q": "Is growth costing margin?",
+          "a": "Gross margin was 71% in Q3. The card-network fee change in Q1 is the main pressure we can see, and we will bring pricing options to the next meeting."
+        },
+        {
+          "q": "When does the EU entity go live?",
+          "a": "It is our first Q4 priority. The licensing timeline is the dependency, so we track it as a named risk and will report on it at every meeting."
+        },
+        {
+          "q": "Why hire a VP Sales now?",
+          "a": "With churn at 0.8% a month, customers stay once they join. The constraint is how many we win, so sales leadership is the next hire."
+        }
+      ],
+      "notes": "VERIFY: answers are drafted from the Q3 figures; confirm wording with management."
+    },
+    {
+      "type": "closing",
+      "kicker": "Decision requested",
+      "title": "Approve the",
+      "title2": "Q4 plan.",
+      "contacts": [
+        [
+          "Priorities",
+          "EU entity · Treasury · VP Sales"
+        ],
+        [
+          "Risks",
+          "Network fees · EU licensing"
+        ],
+        [
+          "Q3",
+          "$8.4M revenue · 71% margin"
+        ]
+      ]
+    }
+  ]
+}

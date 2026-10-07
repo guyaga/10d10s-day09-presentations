@@ -1,0 +1,168 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "art": "bold",
+ "motion": "subtle",
+ "title": "Franchise call",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "split",
+   "image": "images/cover.jpg",
+   "kicker": "Franchise call 2026",
+   "title": "Our pita.\n*Your branch.*",
+   "subtitle": "A Haifa pita and grill chain looking for partners for new branches in the centre and south.",
+   "notes": "Open: who we are in two lines, and why we are here today. We are looking for franchisees for new branches in the centre and south.",
+   "focus": [0.65, 0.5]
+  },
+  {
+   "type": "statement",
+   "image": "images/grill.jpg",
+   "dim": 0.45,
+   "kicker": "Our story",
+   "title": "We started with one branch.\nToday we have *nine.*",
+   "width": 8,
+   "text": "Since 2014, from one branch in Haifa: years of baking, grilling and regulars built a method we can teach and repeat.",
+   "tone": "inverse"
+  },
+  {
+   "type": "image-text",
+   "image": "images/taboon.jpg",
+   "image_side": "right",
+   "kicker": "The product",
+   "title": "Hot pita,\ngrill over fire.",
+   "text": "A short, focused menu that is easy to run and gives guests a reason to come back.",
+   "bullets": [
+    "Fresh pita all day long",
+    "An open grill facing the guests",
+    "The same recipes and processes in every branch"
+   ],
+   "notes": "VERIFY: menu and process details (fresh pita all day, open grill, shared recipes) were written from the general brief."
+  },
+  {
+   "type": "kpi",
+   "variant": "hero",
+   "kicker": "The numbers",
+   "title": "The average branch",
+   "metrics": [
+    {"value": "4.2", "unit": "M ₪", "label": "Average yearly revenue per branch"},
+    {"value": "26", "unit": "months", "label": "Payback"},
+    {"value": "9", "label": "Branches open"}
+   ],
+   "highlight": [0],
+   "notes": "Average revenue and payback are the average of the 9 open branches."
+  },
+  {
+   "type": "comparison",
+   "kicker": "Alone or with us",
+   "title": "Why not open\na restaurant alone?",
+   "left": {
+    "title": "Independent restaurant",
+    "items": [
+     "Start from a blank page: menu, suppliers, brand",
+     "Learn from mistakes at your own cost",
+     "Nobody knows the name",
+     "No data to compare against"
+    ]
+   },
+   "right": {
+    "title": "Beit HaPita franchise",
+    "items": [
+     "A method proven in nine branches",
+     "6 weeks of training before opening",
+     "A brand with regulars since 2014",
+     "Average payback of 26 months"
+    ]
+   },
+   "left_headline": "Alone,\nfrom zero."
+  },
+  {
+   "type": "process",
+   "kicker": "The road to opening",
+   "title": "From the first meeting\nto the first pita",
+   "steps": [
+    {"title": "Meet", "text": "An intro meeting, a branch visit and a fit check."},
+    {"title": "Pick a site", "text": "We look at properties together in the centre and south."},
+    {"title": "Train", "text": "6 weeks in the kitchen and the branch, beside our team."},
+    {"title": "Open", "text": "Close support in the first weeks after opening."}
+   ],
+   "highlight": [3],
+   "notes": "VERIFY: the process steps (meeting, site choice, support after opening) are a proposal. The only figure from the brief: 6 weeks of training."
+  },
+  {
+   "type": "image-text",
+   "variant": "framed",
+   "mask": "arch",
+   "image": "images/team.jpg",
+   "image_side": "left",
+   "focus": [0.5, 0.4],
+   "kicker": "Training",
+   "title": "Six weeks\ninside the kitchen.",
+   "text": "Before you open, you and your team work beside our people: baking, grill, service and running a shift.",
+   "notes": "VERIFY: training content (baking, grill, service, shift management) is a proposal. The 6-week length is from the brief."
+  },
+  {
+   "type": "pricing",
+   "kicker": "The investment",
+   "title": "What it costs,\nno fine print",
+   "text": "Every number is on the table from the first meeting.",
+   "points": [
+    "Average payback: 26 months",
+    "Average revenue per branch: ₪4.2M a year"
+   ],
+   "plans": [
+    {
+     "name": "Initial investment",
+     "price": "1.4",
+     "unit": "M ₪",
+     "period": "per branch",
+     "features": [
+      "Franchise fee: ₪120K",
+      "6 weeks of training",
+      "Help choosing the site",
+      "Support at opening"
+     ],
+     "cta": "Book a meeting"
+    }
+   ],
+   "notes": "VERIFY: whether the franchise fee is included in the ₪1.4M, and what the support covers. The amounts themselves are from the brief."
+  },
+  {
+   "type": "statement",
+   "image": "images/branch.jpg",
+   "dim": 0.45,
+   "kicker": "The goal",
+   "title": "*12* new branches\nin three years.",
+   "width": 8,
+   "text": "In the centre and south. We are looking for partners who want to build these branches with us.",
+   "tone": "inverse"
+  },
+  {
+   "type": "cards",
+   "kicker": "What you get",
+   "title": "You don't open alone",
+   "highlight": [0],
+   "cards": [
+    {"title": "Method", "text": "Recipes, suppliers and procedures already working in nine branches."},
+    {"title": "Training", "text": "6 weeks for you and your team, before the doors open."},
+    {"title": "Brand", "text": "A name guests have known since 2014."}
+   ],
+   "notes": "VERIFY: 'suppliers and procedures' as part of the franchise was written from context."
+  },
+  {
+   "type": "closing",
+   "variant": "split",
+   "image": "images/cover.jpg",
+   "kicker": "Next step",
+   "title": "Let's open",
+   "title2": "a branch together.",
+   "note": "A one-hour intro meeting at our Haifa branch, with all the numbers.",
+   "contacts": [
+    ["Initial investment", "₪1.4M"],
+    ["Regions", "Centre and south"]
+   ],
+   "notes": "VERIFY: meeting details (one hour, at the Haifa branch). Add the franchise manager's phone and email.",
+   "focus": [0.65, 0.5]
+  }
+ ]
+}

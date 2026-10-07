@@ -1,0 +1,11 @@
+{
+  "name": "PULSE",
+  "label": "PULSE STUDIO",
+  "mode": "light",
+  "colors": {"bg": "#F2F0EB", "text": "#121212", "accent": "#FF3B1F", "accent_text": "#FFFFFF"},
+  "fonts": {"heading": "Anton", "body": "Inter", "he_heading": "Heebo", "he_body": "Heebo"},
+  "radius": 0,
+  "art": "bold",
+  "voice": "Short, loud, physical. Verbs first. No exclamation marks, no fluff: the energy is in the type.",
+  "rules": ["Signal red only for the one word or number that matters", "Square corners, hard edges, poster scale"]
+}

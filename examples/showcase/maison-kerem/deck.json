@@ -1,0 +1,210 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "title": "Private sales",
+ "art": "soft",
+ "density": "light",
+ "motion": "subtle",
+ "transition": "fade",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "block",
+   "image": "images/exterior.jpg",
+   "focus": [
+    0.7,
+    0.5
+   ],
+   "kicker": "A private residence collection",
+   "title": "Maison\n*Kerem*",
+   "subtitle": "Thirty-eight residences above a private garden.",
+   "notes": "Welcome. Maison Kerem is a collection of 38 residences on 12 floors, with two penthouses, designed by Atelier Noor."
+  },
+  {
+   "type": "statement",
+   "kicker": "The building",
+   "title": "Thirty-eight homes.\nTwelve floors.\n*Two* penthouses.",
+   "text": "A small building by design, so every residence is one of few.",
+   "notes": "38 residences on 12 floors, crowned by two penthouses. The scale is deliberate: few neighbours, no crowds."
+  },
+  {
+   "type": "image-text",
+   "variant": "framed",
+   "mask": "arch",
+   "image": "images/lobby.jpg",
+   "image_side": "right",
+   "kicker": "Arrival",
+   "title": "You arrive\nthrough a *garden*",
+   "text": "Every arrival begins in the private garden lobby: stone, green and quiet light, before your own front door.",
+   "notes": "The private garden lobby is the first thing residents and guests experience. VERIFY: lobby materials and planting shown in the visual."
+  },
+  {
+   "type": "kpi",
+   "kicker": "The residences",
+   "title": "Room to *live*",
+   "metrics": [
+    {
+     "value": "260",
+     "unit": "sqm",
+     "label": "the largest residences, from 118 sqm"
+    },
+    {
+     "value": "3–5",
+     "label": "rooms per residence"
+    },
+    {
+     "value": "2",
+     "label": "penthouses"
+    }
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "Residences range from 3 to 5 rooms, 118 to 260 square metres. Two penthouses sit at the top of the building.",
+   "variant": "hero"
+  },
+  {
+   "type": "statement",
+   "image": "images/living.jpg",
+   "dim": 0.45,
+   "width": 7,
+   "kicker": "Evening",
+   "title": "Made for\nthe evening.",
+   "notes": "Let the image hold the room for a moment. This is the feeling we design for: the end of the day, the light going gold. VERIFY: views shown are illustrative.",
+   "tone": "inverse"
+  },
+  {
+   "type": "gallery",
+   "variant": "base",
+   "kicker": "Inside",
+   "title": "Quiet, *in detail*",
+   "images": [
+    {
+     "path": "images/living.jpg",
+     "caption": "Living"
+    },
+    {
+     "path": "images/spa.jpg",
+     "caption": "Residents' spa"
+    },
+    {
+     "path": "images/lobby.jpg",
+     "caption": "Garden lobby"
+    }
+   ],
+   "notes": "Visuals are illustrative. VERIFY: final finishes and specification.",
+   "weights": [
+    1.5,
+    1,
+    1
+   ]
+  },
+  {
+   "type": "image-text",
+   "image": "images/spa.jpg",
+   "image_side": "left",
+   "kicker": "Shared spaces",
+   "title": "Everything,\n*downstairs*",
+   "text": "The shared spaces are few, and made to be used every day.",
+   "bullets": [
+    "Private garden lobby",
+    "Residents' spa",
+    "Underground parking",
+    "1.5 spaces per residence"
+   ],
+   "notes": "Private garden lobby, a residents' spa and underground parking at 1.5 spaces per residence."
+  },
+  {
+   "type": "image-text",
+   "variant": "framed",
+   "mask": "arch",
+   "image": "images/atelier.jpg",
+   "image_side": "left",
+   "kicker": "The architect",
+   "title": "Designed by\n*Atelier Noor*",
+   "text": "The studio behind the building, the garden lobby and the residences: one hand, from the facade to the front door.",
+   "notes": "Atelier Noor is the architect of Maison Kerem. VERIFY: Atelier Noor's scope (interiors, landscape) and credentials before presenting."
+  },
+  {
+   "type": "timeline",
+   "kicker": "The road home",
+   "title": "From today\nto your *keys*",
+   "events": [
+    {
+     "when": "Now",
+     "title": "Sales launch",
+     "text": "Private viewings open"
+    },
+    {
+     "when": "Next",
+     "title": "Groundbreaking",
+     "text": "Construction begins"
+    },
+    {
+     "when": "Then",
+     "title": "Topping out",
+     "text": "The structure is complete"
+    },
+    {
+     "when": "Q4 2028",
+     "title": "Keys",
+     "text": "Completion and handover"
+    }
+   ],
+   "highlight": [
+    3
+   ],
+   "notes": "Completion is planned for Q4 2028. VERIFY: dates for groundbreaking and topping out.",
+   "variant": "band"
+  },
+  {
+   "type": "pricing",
+   "kicker": "Pricing",
+   "title": "Priced\n*in confidence*",
+   "text": "Pricing depends on size, floor and outlook. Penthouses are offered privately.",
+   "plans": [
+    {
+     "name": "Residences",
+     "price": "6.9",
+     "unit": "M ILS",
+     "period": "from",
+     "features": [
+      "3–5 rooms",
+      "118–260 sqm",
+      "1.5 parking spaces per residence",
+      "Completion Q4 2028"
+     ],
+     "cta": "Request the price list"
+    }
+   ],
+   "notes": "Prices start at 6.9 million shekels. VERIFY: price drivers (size, floor, outlook) and how penthouses are offered."
+  },
+  {
+   "type": "closing",
+   "image": "images/exterior.jpg",
+   "kicker": "By appointment",
+   "title": "Book a",
+   "title2": "private viewing.",
+   "contacts": [
+    [
+     "Residences",
+     "38 on 12 floors"
+    ],
+    [
+     "Completion",
+     "Q4 2028"
+    ],
+    [
+     "Prices",
+     "From 6.9M ILS"
+    ]
+   ],
+   "notes": "One ask: book a private viewing. VERIFY: add the sales gallery address and phone number before sending.",
+   "variant": "split",
+   "focus": [
+    0.68,
+    0.5
+   ]
+  }
+ ]
+}

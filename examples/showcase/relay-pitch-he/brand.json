@@ -1,0 +1,11 @@
+{
+  "name": "Relay",
+  "label": "RELAY",
+  "mode": "dark",
+  "colors": {"bg": "#0E0B1F", "text": "#F4F1FF", "accent": "#B8F55A", "accent_text": "#0E0B1F", "surface": "#1A1633", "muted": "#9C96B8", "line": "#2A2547"},
+  "fonts": {"heading": "Sora", "body": "Inter", "he_heading": "Heebo", "he_body": "Heebo"},
+  "radius": 0.2,
+  "art": "bold",
+  "voice": "Confident, plain, founder-direct. Short sentences, numbers as proof, no hype words, no exclamation marks.",
+  "rules": ["Deep violet ground, near-white type, lime only on the one number or word that matters", "Images: violet night with a single lime light, never stock smiles"]
+}

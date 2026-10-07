@@ -1,0 +1,380 @@
+{
+ "brand": "../../brands/example-northwind.json",
+ "lang": "en",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "type",
+   "kicker": "Q3 marketing plan",
+   "title": "Faster lanes, fewer promises.",
+   "subtitle": "How we win mid-market shippers in Q3 without discounting.",
+   "meta": [
+    "Marketing team",
+    "July 2026",
+    "northwind.example"
+   ]
+  },
+  {
+   "type": "agenda",
+   "kicker": "Agenda",
+   "title": "Where we are going today",
+   "text": "Seven stops, forty minutes, one decision at the end.",
+   "items": [
+    {
+     "title": "Where we stand",
+     "meta": "5 min"
+    },
+    {
+     "title": "What customers told us",
+     "meta": "5 min"
+    },
+    {
+     "title": "The positioning shift",
+     "meta": "5 min"
+    },
+    {
+     "title": "Three campaigns",
+     "meta": "10 min"
+    },
+    {
+     "title": "Budget and channels",
+     "meta": "5 min"
+    },
+    {
+     "title": "How we measure",
+     "meta": "5 min"
+    },
+    {
+     "title": "The decision we need",
+     "meta": "5 min"
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "number": "01",
+   "kicker": "Part one",
+   "title": "Where we stand",
+   "text": "Growth slowed in Q2. Not because of price, but because buyers could not tell us apart.",
+   "section": "Where we stand"
+  },
+  {
+   "type": "kpi",
+   "kicker": "Q2 in numbers",
+   "title": "Steady base, flat growth",
+   "section": "Where we stand",
+   "metrics": [
+    {
+     "value": "312",
+     "label": "Active accounts"
+    },
+    {
+     "value": "+3%",
+     "label": "Quarter over quarter"
+    },
+    {
+     "value": "41%",
+     "label": "Win rate on demos"
+    },
+    {
+     "value": "18 days",
+     "label": "Average sales cycle"
+    }
+   ],
+   "highlight": [
+    1
+   ]
+  },
+  {
+   "type": "chart",
+   "kicker": "Pipeline",
+   "title": "Demos convert, top of funnel is thin",
+   "section": "Where we stand",
+   "text": "We win four in ten demos, but only book about 60 a month.",
+   "chart": "column",
+   "categories": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun"
+   ],
+   "series": [
+    {
+     "name": "Demos booked",
+     "values": [
+      58,
+      61,
+      55,
+      63,
+      59,
+      57
+     ]
+    }
+   ],
+   "highlight": 5,
+   "takeaway": "−8%",
+   "takeaway_label": "Demos in June vs. April"
+  },
+  {
+   "type": "statement",
+   "kicker": "What customers told us",
+   "title": "“You all say fast. Nobody says how.”",
+   "text": "From 24 buyer interviews, April to June.",
+   "section": "Customer insight"
+  },
+  {
+   "type": "image-text",
+   "image": "images/warehouse.jpg",
+   "image_side": "left",
+   "kicker": "The positioning shift",
+   "title": "From “fast” to “on time, proven”",
+   "text": "We stop competing on adjectives and start publishing our on-time rate, lane by lane.",
+   "bullets": [
+    "Live on-time rate on every quote",
+    "Lane guarantees in writing",
+    "Proof before price"
+   ]
+  },
+  {
+   "type": "section",
+   "number": "02",
+   "kicker": "Part two",
+   "title": "The plan",
+   "text": "One message, three campaigns, twelve weeks.",
+   "section": "The plan"
+  },
+  {
+   "type": "cards",
+   "kicker": "Three campaigns",
+   "title": "One message, three ways in",
+   "highlight": [
+    1
+   ],
+   "cards": [
+    {
+     "title": "Proof pages",
+     "text": "A public page per lane with its real on-time rate, updated weekly."
+    },
+    {
+     "title": "The guarantee",
+     "text": "Late delivery on a guaranteed lane? The shipment is free. No forms."
+    },
+    {
+     "title": "Shipper stories",
+     "text": "Six short videos with customers who switched and why."
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "kicker": "Campaign flow",
+   "title": "From first click to signed lane",
+   "steps": [
+    {
+     "title": "See",
+     "text": "Ads point to the lane proof page, not the homepage."
+    },
+    {
+     "title": "Check",
+     "text": "The buyer compares our rate with their current carrier."
+    },
+    {
+     "title": "Talk",
+     "text": "A 15-minute lane review replaces the generic demo."
+    },
+    {
+     "title": "Sign",
+     "text": "First lane on guarantee, the rest follow within 60 days."
+    }
+   ],
+   "note": "Owner per step is listed in the appendix."
+  },
+  {
+   "type": "timeline",
+   "kicker": "Rollout",
+   "title": "Twelve weeks, four milestones",
+   "highlight": [
+    3
+   ],
+   "events": [
+    {
+     "when": "Week 1",
+     "title": "Proof pages live",
+     "text": "Top 20 lanes"
+    },
+    {
+     "when": "Week 3",
+     "title": "Guarantee launch",
+     "text": "Press + email"
+    },
+    {
+     "when": "Week 6",
+     "title": "First stories",
+     "text": "Three videos"
+    },
+    {
+     "when": "Week 12",
+     "title": "Review",
+     "text": "Keep, kill or scale"
+    }
+   ]
+  },
+  {
+   "type": "comparison",
+   "kicker": "What changes",
+   "title": "Old pitch vs. new pitch",
+   "left": {
+    "title": "Today",
+    "items": [
+     "“Fast and reliable”",
+     "Generic demo",
+     "Discount to close",
+     "Proof only on request"
+    ]
+   },
+   "right": {
+    "title": "From Q3",
+    "items": [
+     "Published on-time rate",
+     "15-minute lane review",
+     "Guarantee instead of discount",
+     "Proof before the first call"
+    ]
+   },
+   "left_headline": "Sounds like everyone"
+  },
+  {
+   "type": "chart",
+   "kicker": "Budget",
+   "title": "Where the money goes",
+   "chart": "doughnut",
+   "categories": [
+    "Search",
+    "LinkedIn",
+    "Video",
+    "Events"
+   ],
+   "series": [
+    {
+     "name": "Share",
+     "values": [
+      40,
+      30,
+      20,
+      10
+     ]
+    }
+   ],
+   "text": "Total Q3 budget unchanged at €180k; we move 25% out of events.",
+   "format": "0\"%\""
+  },
+  {
+   "type": "team",
+   "kicker": "Owners",
+   "title": "Who runs it",
+   "people": [
+    {
+     "name": "Dana Levi",
+     "role": "Campaign lead",
+     "photo": "images/portrait-1.jpg"
+    },
+    {
+     "name": "Omer Katz",
+     "role": "Data and proof pages",
+     "photo": "images/portrait-2.jpg"
+    },
+    {
+     "name": "Maya Ron",
+     "role": "Customer stories",
+     "photo": "images/portrait-3.jpg"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "quote": "If you can show me last month’s on-time rate for my lane, you get the first shipment.",
+   "name": "Head of logistics",
+   "role": "Mid-market retailer, buyer interview #17",
+   "image": "images/truck.jpg"
+  },
+  {
+   "type": "pricing",
+   "kicker": "Offer",
+   "title": "The guarantee, in three tiers",
+   "highlight": [
+    1
+   ],
+   "plans": [
+    {
+     "name": "Standard",
+     "price": "€0",
+     "period": "included",
+     "features": [
+      "Published lane rate",
+      "Email alerts"
+     ]
+    },
+    {
+     "name": "Guaranteed",
+     "price": "+4%",
+     "period": "per shipment",
+     "features": [
+      "Free if late",
+      "Lane review",
+      "Weekly report"
+     ],
+     "cta": "Default offer"
+    },
+    {
+     "name": "Dedicated",
+     "price": "Custom",
+     "period": "per contract",
+     "features": [
+      "Reserved capacity",
+      "Named planner",
+      "SLA credits"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "gallery",
+   "kicker": "Creative direction",
+   "title": "Real people, real lanes",
+   "images": [
+    {
+     "path": "images/team.jpg",
+     "caption": "Planners, not models"
+    },
+    {
+     "path": "images/truck.jpg",
+     "caption": "The van, not a stock truck"
+    }
+   ]
+  },
+  {
+   "type": "closing",
+   "kicker": "The decision",
+   "title": "Approve the guarantee.",
+   "title2": "We start Monday.",
+   "contacts": [
+    [
+     "Owner",
+     "Dana Levi"
+    ],
+    [
+     "Budget",
+     "€180k, unchanged"
+    ],
+    [
+     "Review",
+     "Week 12"
+    ]
+   ],
+   "note": "One yes today unlocks all three campaigns."
+  }
+ ],
+ "title": "Q3 marketing plan"
+}

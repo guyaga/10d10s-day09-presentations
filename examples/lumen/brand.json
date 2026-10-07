@@ -1,0 +1,23 @@
+{
+  "name": "Lumen Coffee",
+  "label": "LUMEN COFFEE",
+  "mode": "light",
+  "colors": {
+    "bg": "#F4EFE6",
+    "text": "#2B1D14",
+    "accent": "#D98E04",
+    "accent_text": "#2B1D14"
+  },
+  "fonts": {
+    "heading": "Fraunces",
+    "body": "Inter",
+    "he_heading": "Heebo",
+    "he_body": "Heebo"
+  },
+  "radius": 0.3,
+  "voice": "Warm, confident, plain English. No hype, no exclamation marks. Short sentences, concrete facts.",
+  "rules": [
+    "Dark roast brown carries the text; amber only for the one number or word that matters",
+    "Rounded, friendly shapes"
+  ]
+}

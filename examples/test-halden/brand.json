@@ -1,0 +1,16 @@
+{
+  "name": "Halden",
+  "label": "HALDEN",
+  "mode": "dark",
+  "colors": {
+    "bg": "#0B0B0F",
+    "text": "#F2EEE8",
+    "accent": "#C8794A",
+    "accent_text": "#0B0B0F"
+  },
+  "fonts": {"heading": "Space Grotesk", "body": "Inter", "he_heading": "Space Grotesk", "he_body": "Inter"},
+  "radius": 0.08,
+  "art": "bold",
+  "voice": "Quiet, cinematic, confident. Few words. Sensory, not technical. No exclamation marks, no superlatives.",
+  "rules": ["Near-black is the ground, warm white the voice, copper only for the one word or number that matters", "Never a fourth colour"]
+}

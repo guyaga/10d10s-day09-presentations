@@ -1,0 +1,219 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "art": "editorial",
+ "motion": "subtle",
+ "title": "Media Kit",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "image",
+   "image": "images/cover.jpg",
+   "focus": [
+    0.7,
+    0.5
+   ],
+   "dim": 0.35,
+   "kicker": "Travel creator · Media kit",
+   "title": "Noa\nBen-Ami",
+   "subtitle": "Slow travel, small hotels and the moments in between."
+  },
+  {
+   "type": "image-text",
+   "variant": "framed",
+   "mask": "arch",
+   "image": "images/portrait.jpg",
+   "image_side": "left",
+   "kicker": "About",
+   "title": "Hi, I'm Noa.\nI travel *slowly*.",
+   "text": "I film the places I stay, the streets I get lost in and the small rituals of the road. My audience comes for the feeling, then books the trip.",
+   "bullets": [
+    "Instagram, TikTok and YouTube",
+    "Boutique stays and gear I actually use"
+   ],
+   "notes": "VERIFY: bio copy written for the showcase; replace with Noa's own words."
+  },
+  {
+   "type": "kpi",
+   "variant": "hero",
+   "kicker": "Reach",
+   "title": "An audience that *travels*.",
+   "highlight": [
+    0
+   ],
+   "metrics": [
+    {
+     "value": "412",
+     "unit": "K",
+     "label": "Instagram followers"
+    },
+    {
+     "value": "186",
+     "unit": "K",
+     "label": "TikTok followers"
+    },
+    {
+     "value": "58",
+     "unit": "K",
+     "label": "YouTube subscribers"
+    },
+    {
+     "value": "240",
+     "unit": "K",
+     "label": "Average reel views"
+    }
+   ]
+  },
+  {
+   "type": "gallery",
+   "variant": "mosaic",
+   "kicker": "On the road",
+   "title": "Where the\nstories happen",
+   "images": [
+    {
+     "path": "images/hotel.jpg",
+     "caption": "Boutique stays"
+    },
+    {
+     "path": "images/market.jpg",
+     "caption": "Old-town streets"
+    },
+    {
+     "path": "images/window.jpg",
+     "caption": "In transit"
+    }
+   ],
+   "weights": [
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "type": "chart",
+   "chart": "doughnut",
+   "kicker": "Audience",
+   "title": "Mostly women,\nmostly *25-34*.",
+   "text": "The core of my audience is 25 to 34, planning trips of their own.",
+   "categories": [
+    "Women",
+    "Men and others"
+   ],
+   "series": [
+    {
+     "name": "Audience",
+     "values": [
+      0.68,
+      0.32
+     ]
+    }
+   ],
+   "format": "0%",
+   "highlight": 0,
+   "takeaway": "68%",
+   "takeaway_label": "of my audience are women",
+   "notes": "VERIFY: \"planning trips of their own\" is framing, not data."
+  },
+  {
+   "type": "agenda",
+   "variant": "split",
+   "kicker": "Where they live",
+   "title": "Top three\ncountries",
+   "text": "Ranked by audience size.",
+   "items": [
+    {
+     "title": "Israel",
+     "text": "Largest audience"
+    },
+    {
+     "title": "United States",
+     "text": "Second largest"
+    },
+    {
+     "title": "United Kingdom",
+     "text": "Third largest"
+    }
+   ],
+   "notes": "VERIFY: country order taken as ranking from the brief."
+  },
+  {
+   "type": "statement",
+   "kicker": "How I work",
+   "title": "I don't sell places.\nI share how they *feel*.",
+   "width": 7,
+   "text": "Every partnership is filmed the way I travel: unhurried, honest and first-hand.",
+   "notes": "VERIFY: positioning line written for the showcase.",
+   "tone": "inverse"
+  },
+  {
+   "type": "cards",
+   "kicker": "Partnerships · rates on request",
+   "title": "Ways to work together",
+   "highlight": [
+    3
+   ],
+   "cards": [
+    {
+     "title": "Dedicated reel",
+     "text": "One reel built around your brand."
+    },
+    {
+     "title": "Story set",
+     "text": "A story sequence with your link."
+    },
+    {
+     "title": "YouTube integration",
+     "text": "Your brand inside a long-form video."
+    },
+    {
+     "title": "3-month ambassador",
+     "text": "Ongoing presence on every channel."
+    }
+   ],
+   "notes": "VERIFY: format descriptions written for the showcase; format names from the brief."
+  },
+  {
+   "type": "cards",
+   "kicker": "Past partners",
+   "title": "Categories\nI know *well*",
+   "cards": [
+    {
+     "title": "Boutique hotels",
+     "text": "Small stays with a story to tell."
+    },
+    {
+     "title": "Travel gear",
+     "text": "Things I pack and use on the road."
+    },
+    {
+     "title": "Airlines",
+     "text": "The journey as part of the trip."
+    }
+   ],
+   "notes": "VERIFY: one-line descriptions written for the showcase; categories from the brief, no brand names.",
+   "text": "Brands I have partnered with come from three worlds."
+  },
+  {
+   "type": "closing",
+   "image": "images/cover.jpg",
+   "variant": "split",
+   "kicker": "Next trip",
+   "title": "Let's travel",
+   "title2": "together.",
+   "contacts": [
+    [
+     "Formats",
+     "Reel · Stories · YouTube · Ambassador"
+    ],
+    [
+     "Rates",
+     "On request"
+    ]
+   ],
+   "focus": [
+    0.7,
+    0.5
+   ]
+  }
+ ]
+}

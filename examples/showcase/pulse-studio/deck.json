@@ -1,0 +1,204 @@
+{
+ "brand": "brand.json",
+ "lang": "en",
+ "title": "Founding launch",
+ "art": "bold",
+ "density": "minimal",
+ "motion": "presenter",
+ "transition": "fade",
+ "slides": [
+  {
+   "type": "cover",
+   "variant": "split",
+   "image": "images/cover.jpg",
+   "focus": [
+    0.62,
+    0.4
+   ],
+   "kicker": "Tel Aviv port · 1 November 2026",
+   "title": "Feel\nthe *pulse.*",
+   "notes": "Lights low, music up. Let the image hit first.\nThis is PULSE: a boutique high-intensity studio opening at the Tel Aviv port on 1 November 2026. Tonight is for the people who want to be in the room from day one.",
+   "subtitle": "Boutique high-intensity training.\nTel Aviv port.",
+   "max_pt": 130
+  },
+  {
+   "type": "statement",
+   "image": "images/studio-duo.jpg",
+   "dim": 0.0,
+   "width": 8,
+   "title": "Forty machines.\nOne beat.",
+   "notes": "24 bikes and 16 rowers in one room, lit like a stage. Everyone moves to the same beat. That is the feeling we are building."
+  },
+  {
+   "type": "section",
+   "number": "01",
+   "kicker": "The classes",
+   "title": "Three ways\nto *move.*",
+   "cutout": "images/cut-athlete.png",
+   "cutout_x": 7.4,
+   "cutout_y": 0.35,
+   "cutout_w": 4.4,
+   "notes": "Three class formats, each with a clear job: push hard, get strong, recover well."
+  },
+  {
+   "type": "gallery",
+   "kicker": "The formats",
+   "title": "Push. Build. *Reset.*",
+   "images": [
+    {
+     "path": "images/cover.jpg",
+     "caption": "Ignite · 45 min"
+    },
+    {
+     "path": "images/strength-wide.jpg",
+     "caption": "Strength Lab · 50 min"
+    },
+    {
+     "path": "images/recovery-wide.jpg",
+     "caption": "Recovery · 30 min"
+    }
+   ],
+   "notes": "Ignite: 45 minutes on the bikes and rowers. Strength Lab: 50 minutes of strength work. Recovery: 30 minutes to reset the body. VERIFY: class content descriptions beyond names and durations."
+  },
+  {
+   "type": "kpi",
+   "kicker": "Class length",
+   "title": "Every minute\n*counts.*",
+   "metrics": [
+    {
+     "value": "45 MIN",
+     "label": "Ignite"
+    },
+    {
+     "value": "50 MIN",
+     "label": "Strength Lab"
+    },
+    {
+     "value": "30 MIN",
+     "label": "Recovery"
+    }
+   ],
+   "weights": [
+    0.86,
+    0.95,
+    0.57
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "Short, sharp sessions. Ignite is 45 minutes, Strength Lab 50, Recovery 30. You are in and out, and every minute is planned."
+  },
+  {
+   "type": "kpi",
+   "tone": "inverse",
+   "kicker": "The floor",
+   "title": "Built to *sprint*",
+   "metrics": [
+    {
+     "value": "24",
+     "label": "studio bikes"
+    },
+    {
+     "value": "16",
+     "label": "rowers"
+    }
+   ],
+   "highlight": [
+    0
+   ],
+   "notes": "24 bikes and 16 rowers. Enough for a full room, small enough that the coach knows your name.",
+   "variant": "hero",
+   "overlays": [
+    {
+     "path": "images/cut-athlete-flip.png",
+     "x": 4.75,
+     "y": 0.95,
+     "w": 3.65
+    }
+   ]
+  },
+  {
+   "type": "process",
+   "kicker": "Booking",
+   "title": "Book it.\n*Go.*",
+   "steps": [
+    {
+     "title": "Open the app",
+     "text": "Every class is booked in the PULSE app."
+    },
+    {
+     "title": "Pick a class",
+     "text": "Ignite, Strength Lab or Recovery."
+    },
+    {
+     "title": "Claim your spot",
+     "text": "Your bike or rower is held for you."
+    },
+    {
+     "title": "Show up",
+     "text": "Walk in, clip in, go."
+    }
+   ],
+   "highlight": [
+    3
+   ],
+   "notes": "Booking lives in the app. Pick a format, pick a time, your spot is held. VERIFY: whether specific bikes or rowers can be reserved."
+  },
+  {
+   "type": "section",
+   "number": "02",
+   "tone": "accent",
+   "kicker": "Founding members",
+   "title": "The first 200\nset the pace.",
+   "notes": "Founding membership is capped at 200 people. They get the founding price for as long as they stay. VERIFY: the founding price is locked for the life of the membership."
+  },
+  {
+   "type": "pricing",
+   "kicker": "Founding membership",
+   "title": "349 now.\n*449* after.",
+   "text": "The founding price is open to the first 200 members. From member 201, membership is 449 ILS a month.",
+   "plans": [
+    {
+     "name": "",
+     "price": "349",
+     "unit": "ILS",
+     "period": "/ month",
+     "features": [
+      "First 200 members only",
+      "Ignite, Strength Lab, Recovery",
+      "Book every class in the app"
+     ],
+     "cta": "Claim a founding spot"
+    }
+   ],
+   "notes": "349 shekels a month for the first 200 members. After that, the price is 449. That is a 100 shekel difference every month. VERIFY: all three formats included in the membership."
+  },
+  {
+   "type": "closing",
+   "variant": "split",
+   "image": "images/strength.jpg",
+   "focus": [
+    0.5,
+    0.35
+   ],
+   "kicker": "Opens 1 November 2026",
+   "title": "Claim a",
+   "title2": "founding spot.",
+   "contacts": [
+    [
+     "Where",
+     "Tel Aviv port"
+    ],
+    [
+     "Price",
+     "349 ILS / month"
+    ],
+    [
+     "Spots",
+     "First 200 members"
+    ]
+   ],
+   "notes": "One ask: claim your founding spot tonight, in the app. 200 spots, 349 a month, doors open 1 November."
+  }
+ ]
+}

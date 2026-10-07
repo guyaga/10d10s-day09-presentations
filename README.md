@@ -1,175 +1,147 @@
 <p align="center">
-  <img src="cover.jpg" alt="AI Presentations — python-pptx + Gemini" width="100%">
+  <img src="cover.jpg" alt="Podium · Deck Maker" width="100%">
 </p>
 
-<h1 align="center">Day 9 — AI Presentations</h1>
+<h1 align="center">Day 9 — Podium · Deck Maker</h1>
 <p align="center">
   <strong>10 Days 10 Skills</strong> · Claude Code Course by <a href="https://bestguy.ai">Guy Aga</a>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/badge/Tools-python--pptx%20+%20Gemini-E63B2E?style=flat-square" alt="python-pptx">
-  <img src="https://img.shields.io/badge/Skill-pptx--ai--presentations-111111?style=flat-square" alt="Skill">
-  <img src="https://img.shields.io/badge/Level-Beginner-E8E4DD?style=flat-square&labelColor=111111" alt="Beginner">
+  <img src="https://img.shields.io/badge/Output-Editable%20PowerPoint-E63B2E?style=flat-square" alt="PowerPoint">
+  <img src="https://img.shields.io/badge/Skill-podium-111111?style=flat-square" alt="Skill">
+  <img src="https://img.shields.io/badge/Hebrew-Full%20RTL-E8E4DD?style=flat-square&labelColor=111111" alt="Hebrew RTL">
 </p>
 
 ---
 
 ## What is This?
 
-This skill creates **publication-quality branded PowerPoint presentations** from a topic. Claude handles storytelling structure, AI image generation, slide design, and PPTX assembly — you get a polished 20+ slide deck.
+**Podium turns a brief of a few lines into a finished presentation**: designed, on brand, animated, and fully editable in PowerPoint. In English or in real right-to-left Hebrew.
 
-### Two Ways to Use It
+What used to take days or weeks of nudging text boxes and hunting for images now takes hours, sometimes minutes. And the result looks like a design studio made it, not like a template and not like generic AI output.
 
-**Quick Start:**
-```
-Create a 20-slide presentation about AI in Marketing for executives
-```
-Claude does everything — picks the narrative, generates images, builds every slide.
-
-**Full Control:**
-```
-Create a presentation about our Q4 results. Use my brand profile from ~/brand-profiles/mybrand/.
-Here's the data: path/to/quarterly-report.pdf
-Audience: board of directors. Goal: secure budget approval. Framework: "Why This Matters".
-```
+> **Upgrading from the old Day 9 skill (`pptx-ai-presentations`)?** Podium replaces it. Paste the install prompt below; you can delete the old `~/.claude/skills/pptx-ai-presentations` folder afterwards.
 
 ---
 
-## What Makes This Different
+## Why It's Different
 
-| Feature | What You Get |
-|---------|-------------|
-| **Storytelling frameworks** | 3 narrative structures — your deck tells a story, not just shows slides |
-| **19 slide types** | No two adjacent slides look the same — cover, stats, timeline, flow, quote, etc. |
-| **AI-generated images** | Hero visuals and infographics generated on-brand with Gemini (Day 1 skill) |
-| **Brand enforcement** | Your 4 colors only, no generic blue/purple AI defaults |
-| **Design quality rules** | Banned filler words, max 6 bullets, asymmetric layouts, generous whitespace |
-
----
-
-## Provide Your Own Content for Better Results
-
-Claude generates great structure and design, but **your domain knowledge makes it accurate.**
-
-| What to Provide | Why |
-|----------------|-----|
-| **Existing presentation** | Claude redesigns/improves it |
-| **Documents, reports, PDFs** | Real data, stats, quotes to include |
-| **Brand profile** (from Day 6) | Colors, fonts, logo, tone |
-| **Your logo** (PNG) | Appears on every slide footer |
-| **Specific numbers/metrics** | AI can't invent your real data — provide it |
-| **Audience notes** | "C-level executives" vs "design students" changes everything |
-| **Reference decks** | "I like how this deck looks" — Claude matches the style |
-
-> **Important:** If your presentation needs real data (revenue, metrics, research), **provide it.** AI-generated numbers are fabricated. Your data = accurate presentation.
+| | What you get |
+|---|---|
+| **A marketer's mind first** | Before any design it defines who's in the room, what they must decide and the one ask at the end. Every slide has to move the decision forward. |
+| **Industry-standard design** | Every layout is built on a 12-column grid with a fixed type scale, real hierarchy and contrast checked to 4.5:1. Professional design rules, not AI slop. No templates. |
+| **20 slide types, 3 design directions** | Cover, statement, KPIs, process, timeline, comparison, real-data charts, pricing, gallery, case study, long-form text, FAQ and more. Bold, editorial or soft. No two decks look alike. |
+| **Your brand, straight from your website** | Colours, fonts and logo pulled from your site (or a brand file), applied to every slide. |
+| **Real Hebrew** | The whole layout mirrors: steps read from the right, ₪ on the correct side, charts and legends right to left, English words in the right order inside Hebrew lines. |
+| **Every slide checked** | Each slide is rendered and inspected before you get the file: text that doesn't fit, weak contrast, orphan words and broken layouts are fixed on the way. |
+| **Images on your ChatGPT plan** | Images are generated through Codex CLI on the ChatGPT plan you already have, or through the OpenAI API as a fallback (about 4–17 cents an image). Or use your own photos, or go type-only. |
+| **A real file, with a script** | A normal .pptx: edit every word, colour and chart number. Built-in animation, speaker notes with a full script or talking points, and engagement moments for live talks. |
 
 ---
 
 ## Prerequisites
 
 - [ ] **Claude Code** (Pro or Max subscription)
-- [ ] **Gemini API Key** (already have from Day 1)
-- [ ] **Python 3** with packages: `python-pptx`, `Pillow`, `numpy`
-- [ ] Optional: your logo as PNG, brand colors
+- [ ] **Python 3** with `python-pptx pillow lxml fonttools` (the install prompt does this)
+- [ ] **PowerPoint** (Windows/Mac) or **LibreOffice** (free, any OS) to render and check slides
+- [ ] Optional: **Codex CLI** (for images on your ChatGPT plan) or an **OpenAI API key** (from the GPT Image 2 bonus)
+
+No key is needed for the engine itself.
 
 ---
 
-## Setup
-
-### Step 1: Install Python Packages
-
-```bash
-pip install python-pptx Pillow numpy
-```
-
-### Step 2: Install the Skill
+## Install
 
 Open Claude Code and paste:
 
 ```
-Install the pptx-ai-presentations skill from https://github.com/guyaga/10d10s-day09-presentations and help me set up everything needed to create branded PowerPoint presentations with AI-generated images.
+Install the Podium skill from https://github.com/guyaga/10d10s-day09-presentations by cloning it to ~/.claude/skills/podium, run "pip install python-pptx pillow lxml fonttools" (and "pip install pymupdf" on Mac), then run "python engine/doctor.py brands/sparta.json" in that folder and fix anything it reports, then build the example with "python engine/preview.py examples/northwind/deck.json examples/northwind/test.pptx" and show me the contact sheet.
 ```
 
-### Manual Way
+### Manual way
 
 ```bash
-cd ~/.claude/skills/
-git clone https://github.com/guyaga/10d10s-day09-presentations pptx-ai-presentations
+git clone https://github.com/guyaga/10d10s-day09-presentations ~/.claude/skills/podium
+cd ~/.claude/skills/podium
+pip install python-pptx pillow lxml fonttools
+python engine/doctor.py brands/sparta.json
 ```
 
----
-
-## Included Template Files
-
-This repo includes production-ready templates:
-
-| File | Purpose |
-|------|---------|
-| `SKILL.md` | Claude Code skill with full pipeline docs |
-| `pptx_builder_template.py` | Complete PPTX builder — 19 slide types, all helper functions |
-| `generate_assets_template.mjs` | Image generation script with brand preamble |
-| `brand_compliance.py` | Color remapping — forces all assets to your 4 brand colors |
+`doctor.py` checks Python, packages, the renderer and your brand fonts, and prints the exact fix for anything missing.
 
 ---
 
 ## How to Use It
 
-### Just a Topic
+Ask in plain words, or call it with `/podium`. It asks you once for anything the brief leaves out, shows you the storyline (one line per slide) for approval, then builds, checks and delivers the file.
+
+### A sales deck from your website
 ```
-Create a 20-slide presentation about "The Future of AI in Education"
+Build a 10-slide sales deck for our product, pulling our brand from https://example.com.
+Audience: marketing directors. Goal: book a demo. I'll present it live on Zoom.
 ```
 
-### With Your Brand
+### A Hebrew board deck, sent as a PDF
 ```
-Create a presentation about AI tools for marketers.
-My brand: colors #1a1a2e, #e94560, #f5f5f5, #d4d4d4. Logo at ~/mylogo.png.
-20 slides, professional tone, for marketing managers.
-```
-
-### With Existing Content
-```
-Redesign my current presentation at ~/Documents/old-deck.pptx
-Use my brand profile from ~/brand-profiles/mybrand/
-Keep the data but improve the storytelling, visuals, and layout
+מצגת של 12 שקפים בעברית לדירקטוריון: בקשה לאשר הרחבה. נשלחת כ־PDF, אז צפיפות מפורטת.
+גרף אמיתי מהנתונים שאתן לך ו־Case study אחד. בלי תמונות.
 ```
 
-### With Data Files
+### A launch keynote with images
 ```
-Create a Q4 results presentation using data from:
-- ~/reports/q4-financials.pdf
-- ~/reports/customer-metrics.csv
-Audience: board of directors. 25 slides. "Why This Matters" framework.
+An 8-slide launch keynote, minimal text, full script in the speaker notes,
+click-by-click animation, dark and cinematic. Generate a consistent set of images.
 ```
+
+### Useful follow-ups
+- "Switch to the editorial direction" · "make it soft"
+- "No animation, it's going out as a PDF" · "click-by-click, I'm presenting"
+- "Make the same deck in English" (you get a full twin, layout mirrored)
+- "Use the photos in this folder"
 
 ---
 
-## Storytelling Frameworks
+## What's in the Repo
 
-| Framework | Best For | Arc |
-|-----------|----------|-----|
-| **"Why This Matters"** | Business, education | Hook → Problem → Solution → Proof → Application → Action → Close |
-| **"The Journey"** | Product launches, thought leadership | Context → Evolution → Revelation → Deep Dive → Impact → Future → Close |
-| **"Teach & Inspire"** | Training, motivation | Attention → Need → Satisfaction → Visualization → Action → Close |
+| Path | What it is |
+|---|---|
+| `SKILL.md` | The skill: the full workflow Claude follows |
+| `engine/deck.py` | The layout engine: 20 slide types, grid, type scale, RTL, contrast, charts |
+| `engine/motion.py` | Native PowerPoint animation and transitions |
+| `engine/preview.py` | Build + render + contact sheet + checks |
+| `engine/doctor.py` · `engine/install_fonts.py` | Setup check and clean font installs |
+| `references/` | Design rules, slide types and limits, storylines, pitch craft |
+| `brands/` | Example brand files (including Sparta) |
+| `examples/` | Complete decks to learn from and rebuild: corporate, Hebrew, launch, board review, real estate, media kit, webinar, a long-form guide, and English/Hebrew twins |
+
+Rebuild any example: `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`
 
 ---
 
 ## Troubleshooting
 
-| Problem | Solution |
-|---------|----------|
-| "python-pptx not found" | `pip install python-pptx Pillow numpy` |
-| Images look off-brand | Check that brand preamble includes your exact 4 hex codes |
-| PPTX won't open | Verify file saved correctly, try opening in LibreOffice |
-| Text is too small | Check font sizes in builder template (headlines should be 34pt+) |
-| Colors are wrong | Run `brand_compliance.py` on all generated assets |
+| Problem | Fix |
+|---|---|
+| `doctor.py` says a font is MISSING | `python engine/install_fonts.py "Font Name"` (Windows) or install it from fonts.google.com (Mac) |
+| No preview images | Install PowerPoint or LibreOffice; on Mac also `pip install pymupdf` |
+| A `WARN` line about text | Cut words, add a line break, or split the slide. Podium never lets text overflow silently. |
+| Images aren't generating | Check `codex` is installed and signed in, or set `OPENAI_API_KEY` |
+| Fonts look different on another computer | Install the same fonts there, or export to PDF |
 
 ---
 
-## Links
+## עברית בקצרה
 
-- [python-pptx Documentation](https://python-pptx.readthedocs.io/)
-- [Course Page — bestguy.ai](https://bestguy.ai/course/10-days-10-skills)
-- [HTML Skill Guide (Hebrew)](https://bestguy.ai/course/guides/day09-presentations.html)
+**פודיום הופך בריף של כמה שורות למצגת PowerPoint מוכנה**: מעוצבת, ממותגת, מונפשת וערוכה, באנגלית או בעברית אמיתית מימין לשמאל. מה שלקח ימים ושבועות לוקח עכשיו שעות, לפעמים דקות.
+
+- **חושב כמו איש שיווק:** קודם מי בחדר, מה הם צריכים להחליט ומה הבקשה בסוף. רק אחר כך שקפים.
+- **עיצוב ברמה של תעשייה, לא AI גנרי:** גריד של 12 עמודות, סקאלת טיפוגרפיה קבועה, ניגודיות נבדקת. בלי תבניות.
+- **במותג שלכם, ישר מהאתר.** עשרים סוגי שקפים ושלושה כיווני עיצוב, ואף מצגת לא נראית כמו השנייה.
+- **כל שקף נבדק** לפני שהוא מגיע אליכם.
+- **תמונות על המנוי של ChatGPT** דרך Codex CLI, או דרך ה־API.
+- **קובץ שלכם:** PowerPoint רגיל, עם אנימציה והערות דובר.
+
+מתקינים עם הפרומפט למעלה, ואז פשוט מבקשים: "תכינו לי מצגת של 10 שקפים בעברית ש..."
 
 ---
 
