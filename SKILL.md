@@ -23,7 +23,7 @@ Brief in → designed, animated, editable `.pptx` out. Every layout is original 
 - **Language**: English / Hebrew (RTL).
 
 ### 2. Brand → `brand.json`
-Use the user's existing file, a brand kit from the `brand-kit` skill (`~/.claude/brand-kit/brands/<slug>/` holds `brand.json` and `logo.png`; map its colours and fonts to the schema below), or a sample in `brands/`. Otherwise build it:
+Use the user's existing file, the active brand from the `brand-kit` skill (`node ~/.claude/skills/brand-kit/cli.mjs show` prints it, `... path` gives the folder with `assets/`; map `colors.primary`→`bg`, `text`→`text`, `accent`→`accent`, `secondary`→`surface`, `typography.headline`→`heading`, `body`→`body`, `rtl`→`he_heading`/`he_body`, `assets.logo`/`logo_light`/`logo_dark`→`logo`/`logo_on_light`), or a sample in `brands/`. Otherwise build it:
 - **From a website (preferred):** scrape the homepage with Firecrawl `formats: ["branding"]` (colours, fonts, logo). Map to the schema below. If the site font isn't on Google Fonts, pick the closest Google font and say so.
 - **Logo:** use a PNG. If the site only has SVG, ask the user for a PNG, or render it: `npx playwright screenshot --omit-background <svg-url> logo.png` (or open the SVG in a browser and screenshot). Provide `logo` (for dark slides) and `logo_on_light` if the mark needs two colourways.
 - **Otherwise ask** for: logo, 1 accent colour, background + text colours, heading + body fonts.
