@@ -1,6 +1,6 @@
 {
-  "name": "Sparta by Guyaga",
-  "label": "SPARTA",
+  "name": "Nightfall Studio",
+  "label": "NIGHTFALL",
   "mode": "dark",
   "colors": {
     "bg": "#111111",
@@ -13,6 +13,6 @@
   },
   "fonts": {"heading": "Archivo", "body": "Inter", "he_heading": "Secular One", "he_body": "Rubik"},
   "radius": 0.14,
-  "voice": "Direct, confident, warm. Short sentences. Red marks only the feature. No member counts.",
+  "voice": "Direct, confident, warm. Short sentences. The accent marks only the feature.",
   "rules": ["Black is the ground, ivory the voice, red the action", "Never a fourth colour"]
 }

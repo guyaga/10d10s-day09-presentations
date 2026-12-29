@@ -48,6 +48,23 @@ line(bool(renderer), f"slide renderer: {renderer or 'none found'}",
 if renderer == "LibreOffice":
     print("        note: LibreOffice previews ignore animations and may differ slightly from PowerPoint.")
 
+import os
+
+print("optional extras (decks build without them):")
+codex = shutil.which("codex")
+gen = Path.home() / ".claude" / "skills" / "gpt2-image" / "generate.mjs"
+key = bool(os.environ.get("OPENAI_API_KEY"))
+print(("  OK    " if codex else "  --    ") + "images on your ChatGPT plan: Codex CLI" +
+      ("" if codex else "\n        -> npm i -g @openai/codex   then   codex login   (sign in with ChatGPT in the browser)"))
+print(("  OK    " if key and gen.exists() else "  --    ") + "images through the OpenAI API (GPT Image 2.5, about 4-17 cents an image)" +
+      ("" if key and gen.exists() else
+       "\n        -> " + ("" if gen.exists() else "install the gpt2-image skill, ") +
+       ("" if key else "set OPENAI_API_KEY (platform.openai.com/api-keys)")))
+print(("  OK    " if shutil.which("ffmpeg") else "  --    ") + "ffmpeg (only for video inside slides)" +
+      ("" if shutil.which("ffmpeg") else "\n        -> install ffmpeg (winget install ffmpeg / brew install ffmpeg)"))
+if not codex and not key:
+    print("        note: with neither, Podium still builds type-led decks or uses your own photos.")
+
 if len(sys.argv) > 1:
     sys.path.insert(0, str(Path(__file__).parent))
     import deck

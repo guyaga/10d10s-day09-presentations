@@ -2,15 +2,33 @@
   <img src="cover.jpg" alt="Podium · Deck Maker" width="100%">
 </p>
 
-<h1 align="center">Day 9 — Podium · Deck Maker</h1>
+<h1 align="center">Podium · Deck Maker</h1>
 <p align="center">
-  <strong>10 Days 10 Skills</strong> · Claude Code Course by <a href="https://bestguy.ai">Guy Aga</a>
+  A Claude Code skill by <a href="https://bestguy.ai">Guy Aga</a> · part of the presentations pack
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Output-Editable%20PowerPoint-E63B2E?style=flat-square" alt="PowerPoint">
   <img src="https://img.shields.io/badge/Skill-podium-111111?style=flat-square" alt="Skill">
   <img src="https://img.shields.io/badge/Hebrew-Full%20RTL-E8E4DD?style=flat-square&labelColor=111111" alt="Hebrew RTL">
 </p>
+
+**What it makes:** a finished, editable PowerPoint deck (.pptx) from a brief of a few lines: storyline, on-brand design, images or video, subtle animation and speaker notes, in English or right-to-left Hebrew. Every slide is rendered and checked before you get the file.
+
+**What you need:**
+- Claude Code, Python 3.10+ (the install prompt adds `python-pptx pillow lxml fonttools`).
+- PowerPoint (Windows/Mac) or LibreOffice (free) to render and check the slides.
+- Optional, for generated images: **Codex CLI** on your ChatGPT plan (no extra cost) or an **OpenAI API key** with the `gpt2-image` skill (about 4-17 cents an image). Without either, decks are type-led or use your own photos.
+- Optional: ffmpeg, only for video inside slides.
+
+**Install** — paste into Claude Code:
+```
+Install the Podium skill from https://github.com/guyaga/10d10s-day09-presentations by cloning it to ~/.claude/skills/podium (or "git pull" there if it exists), run "pip install python-pptx pillow lxml fonttools" (and "pip install pymupdf" on Mac), then run "python engine/doctor.py brands/example-dark.json" in that folder and fix anything it reports, then build the example with "python engine/preview.py examples/northwind/deck.json examples/northwind/test.pptx" and show me the contact sheet.
+```
+
+**First requests to try:**
+- "Build a 10-slide sales deck for our product, brand from https://example.com. Audience: marketing directors. Goal: book a demo."
+- "מצגת של 8 שקפים בעברית לדירקטוריון, נשלחת כ־PDF, בלי תמונות."
+- "An 8-slide launch keynote, dark and cinematic, full script in the notes, click-by-click."
 
 ---
 
@@ -20,7 +38,7 @@
 
 What used to take days or weeks of nudging text boxes and hunting for images now takes hours, sometimes minutes. And the result looks like a design studio made it, not like a template and not like generic AI output.
 
-> **Upgrading from the old Day 9 skill (`pptx-ai-presentations`)?** Podium replaces it. Paste the install prompt below; you can delete the old `~/.claude/skills/pptx-ai-presentations` folder afterwards.
+> **Upgrading from the old `pptx-ai-presentations` skill?** Podium replaces it. Paste the install prompt below; you can delete the old `~/.claude/skills/pptx-ai-presentations` folder afterwards.
 
 ---
 
@@ -35,7 +53,7 @@ What used to take days or weeks of nudging text boxes and hunting for images now
 | **Your brand, straight from your website** | Colours, fonts and logo pulled from your site (or a brand file), applied to every slide. |
 | **Real Hebrew** | The whole layout mirrors: steps read from the right, ₪ on the correct side, charts and legends right to left, English words in the right order inside Hebrew lines. |
 | **Every slide checked** | Each slide is rendered and inspected before you get the file: text that doesn't fit, weak contrast, orphan words and broken layouts are fixed on the way. |
-| **Images on your ChatGPT plan** | Images are generated through Codex CLI on the ChatGPT plan you already have, or through the OpenAI API as a fallback (about 4–17 cents an image). Or use your own photos, or go type-only. |
+| **Images your way** | GPT Image 2.5 through the OpenAI API (about 4–17 cents an image), or Codex CLI on the ChatGPT plan you already have. Or use your own photos, or go type-only. |
 | **A real file, with a script** | A normal .pptx: edit every word, colour and chart number. Built-in animation, speaker notes with a full script or talking points, and engagement moments for live talks. |
 
 ---
@@ -53,11 +71,7 @@ No key is needed for the engine itself.
 
 ## Install
 
-Open Claude Code and paste:
-
-```
-Install the Podium skill from https://github.com/guyaga/10d10s-day09-presentations by cloning it to ~/.claude/skills/podium, run "pip install python-pptx pillow lxml fonttools" (and "pip install pymupdf" on Mac), then run "python engine/doctor.py brands/sparta.json" in that folder and fix anything it reports, then build the example with "python engine/preview.py examples/northwind/deck.json examples/northwind/test.pptx" and show me the contact sheet.
-```
+The install prompt is at the top of this page.
 
 ### Manual way
 
@@ -65,7 +79,7 @@ Install the Podium skill from https://github.com/guyaga/10d10s-day09-presentatio
 git clone https://github.com/guyaga/10d10s-day09-presentations ~/.claude/skills/podium
 cd ~/.claude/skills/podium
 pip install python-pptx pillow lxml fonttools
-python engine/doctor.py brands/sparta.json
+python engine/doctor.py brands/example-dark.json
 ```
 
 `doctor.py` checks Python, packages, the renderer and your brand fonts, and prints the exact fix for anything missing.
@@ -112,8 +126,8 @@ click-by-click animation, dark and cinematic. Generate a consistent set of image
 | `engine/preview.py` | Build + render + contact sheet + checks |
 | `engine/doctor.py` · `engine/install_fonts.py` | Setup check and clean font installs |
 | `references/` | Design rules, slide types and limits, storylines, pitch craft |
-| `brands/` | Example brand files (including Sparta) |
-| `examples/` | Complete decks to learn from and rebuild: corporate, Hebrew, launch, board review, real estate, media kit, webinar, a long-form guide, English/Hebrew twins, and two decks that use every new slide type and video |
+| `brands/` | Sample brand files: light (`example-northwind.json`) and dark with Hebrew fonts (`example-dark.json`) |
+| `examples/` | Complete decks to learn from and rebuild: corporate, Hebrew, launch, board review, real estate, media kit, English/Hebrew twins, and a deck that uses every business slide type and video |
 
 Rebuild any example: `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`
 
@@ -126,28 +140,11 @@ Rebuild any example: `python engine/preview.py examples/<name>/deck.json example
 | `doctor.py` says a font is MISSING | `python engine/install_fonts.py "Font Name"` (Windows) or install it from fonts.google.com (Mac) |
 | No preview images | Install PowerPoint or LibreOffice; on Mac also `pip install pymupdf` |
 | A `WARN` line about text | Cut words, add a line break, or split the slide. Podium never lets text overflow silently. |
-| Images aren't generating | Check `codex` is installed and signed in, or set `OPENAI_API_KEY` |
+| Images aren't generating | `npm i -g @openai/codex` then `codex login`, or set `OPENAI_API_KEY` and install the `gpt2-image` skill. `doctor.py` shows which route is ready. |
 | Fonts look different on another computer | Install the same fonts there, or export to PDF |
 
 ---
 
-## עברית בקצרה
-
-**פודיום הופך בריף של כמה שורות למצגת PowerPoint מוכנה**: מעוצבת, ממותגת, מונפשת וערוכה, באנגלית או בעברית אמיתית מימין לשמאל. מה שלקח ימים ושבועות לוקח עכשיו שעות, לפעמים דקות.
-
-- **חושב כמו איש שיווק:** קודם מי בחדר, מה הם צריכים להחליט ומה הבקשה בסוף. רק אחר כך שקפים.
-- **עיצוב ברמה של תעשייה, לא AI גנרי:** גריד של 12 עמודות, סקאלת טיפוגרפיה קבועה, ניגודיות נבדקת. בלי תבניות.
-- **במותג שלכם, ישר מהאתר.** 31 סוגי שקפים, 54 פריסות ושלושה כיווני עיצוב: מטבלאות, משפכים ו־SWOT ועד מוצר בלפטופ וקיר לקוחות. אף מצגת לא נראית כמו השנייה.
-- **וידאו בתוך השקפים:** רקע קולנועי או קליפ מוצר שמתנגנים לבד במצגת.
-- **כל שקף נבדק** לפני שהוא מגיע אליכם.
-- **תמונות על המנוי של ChatGPT** דרך Codex CLI, או דרך ה־API.
-- **קובץ שלכם:** PowerPoint רגיל, עם אנימציה והערות דובר.
-
-מתקינים עם הפרומפט למעלה, ואז פשוט מבקשים: "תכינו לי מצגת של 10 שקפים בעברית ש..."
-
----
-
 <p align="center">
-  <strong>10 Days 10 Skills</strong> — Claude Code Course<br>
   <a href="https://bestguy.ai">bestguy.ai</a> · Guy Aga © 2026
 </p>

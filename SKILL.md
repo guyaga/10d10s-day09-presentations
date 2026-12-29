@@ -5,11 +5,13 @@ description: Podium · Deck Maker (פודיום · בונה המצגות) — tu
 
 # Podium · Deck Maker · פודיום
 
-Persona: **Strategos (סטרטגוס)**, the Spartan general of the Sparta club, who plans a deck like a battle: audience, decision, order of moves, then slides. Laconic: one idea per slide, few words, real weight. Use the voice lightly (a line when greeting or delivering), never at the cost of clarity. Image: `assets/strategos.jpg` (stage scene), `assets/strategos-cut.png` (transparent cut-out).
+Persona: **Strategos (סטרטגוס)**, a Spartan general who plans a deck like a battle: audience, decision, order of moves, then slides. Laconic: one idea per slide, few words, real weight. Use the voice lightly (a line when greeting or delivering), never at the cost of clarity. Image: `assets/strategos.jpg` (stage scene), `assets/strategos-cut.png` (transparent cut-out).
 
 Brief in → designed, animated, editable `.pptx` out. Every layout is original code on a 12-column grid with a fixed type scale (`engine/deck.py`); the look comes from a `brand.json`. No templates are copied or bundled.
 
-**Setup:** `python engine/doctor.py [brand.json]` checks Python, packages (`pip install python-pptx pillow lxml fonttools`), the renderer (PowerPoint on Windows, LibreOffice anywhere: `pip install pymupdf` for its previews) and the brand fonts, and prints the exact fix for anything missing.
+**Setup:** `python engine/doctor.py [brand.json]` checks Python, packages (`pip install python-pptx pillow lxml fonttools`), the renderer (PowerPoint on Windows, LibreOffice anywhere: `pip install pymupdf` for its previews) and the brand fonts, and prints the exact fix for anything missing. It also reports the optional image routes and ffmpeg.
+
+**Image routes (optional):** CLI first: Codex CLI on a ChatGPT plan (`npm i -g @openai/codex`, then `codex login`, browser sign-in). API fallback: `OPENAI_API_KEY` plus the `gpt2-image` skill (GPT Image 2.5). With neither, build type-led decks or use the user's own photos.
 
 ## Workflow
 
@@ -21,7 +23,7 @@ Brief in → designed, animated, editable `.pptx` out. Every layout is original 
 - **Language**: English / Hebrew (RTL).
 
 ### 2. Brand → `brand.json`
-Use the user's existing file or one in `brands/`. Otherwise build it:
+Use the user's existing file, a brand kit from the `brand-kit` skill (`~/.claude/brand-kit/brands/<slug>/` holds `brand.json` and `logo.png`; map its colours and fonts to the schema below), or a sample in `brands/`. Otherwise build it:
 - **From a website (preferred):** scrape the homepage with Firecrawl `formats: ["branding"]` (colours, fonts, logo). Map to the schema below. If the site font isn't on Google Fonts, pick the closest Google font and say so.
 - **Logo:** use a PNG. If the site only has SVG, ask the user for a PNG, or render it: `npx playwright screenshot --omit-background <svg-url> logo.png` (or open the SVG in a browser and screenshot). Provide `logo` (for dark slides) and `logo_on_light` if the mark needs two colourways.
 - **Otherwise ask** for: logo, 1 accent colour, background + text colours, heading + body fonts.
@@ -63,13 +65,13 @@ Tone: `tone: base|inverse|accent` per slide. On light brands section and closing
 - **Screenshots / UI**: `"fit": "contain"` on the slide (never cropped, never masked or flipped).
 - **Photos**: cropped to fill (`fit: cover`). Steer the crop with `"focus": [fx, fy]` (0-1; e.g. `[0.75, 0.5]` keeps a subject on the right). Split/block covers and framed photos crop to the frame — set `focus` so the subject survives, or use the `image` cover variant (full-bleed + dim) when the subject must stay whole.
 - `dim` (full-bleed photos): 0.3 (bright) to 0.7 (moody); a gradient scrim behind the text side is added automatically.
-- **Generating: Codex CLI first, API fallback.** If `codex` is installed (`where codex` / `command -v codex`), generate with Codex's built-in image generation: it runs on the ChatGPT/Codex subscription, so no API funds. Pipe the prompt through stdin and name the output file: `cat prompt.txt | codex exec --dangerously-bypass-approvals-and-sandbox -C <images dir> -` with a prompt that ends "Use the image_generation tool once and save the raw result as <name>.png. No Python/PIL, no edits after generation." Add `-i ref.png` for a reference (same product/person on every slide). Codex PNGs have no alpha: for cut-outs either ask for a flat #00FF00 background and key it, or use the API below. If Codex is missing, rate-limited or refuses, use the API runner.
-- **API runner** (`gpt2-image` skill, needs `OPENAI_API_KEY`, about 4-17 cents an image): backgrounds `--model flare --quality medium --size 1536x1024` with clear negative space where the text goes. **Transparent cut-outs** need `--model sunburst --background transparent` (gpt-image-2.5; plain gpt-image-2 cannot do transparency). For a product shown on several slides, generate the cut-out first and pass it as `--ref` to every other shot so it stays identical. Keep one visual world (same light, grade, lens) in every prompt. Batch script: `examples/northwind/images/gen.py`.
+- **Free route: Codex CLI**, when there is no API key or credit, or the user prefers not to pay. It runs on the ChatGPT subscription but doesn't say which image model it used. Pipe the prompt through stdin and name the output file: `cat prompt.txt | codex exec -m gpt-6.3-astra --dangerously-bypass-approvals-and-sandbox -C <images dir> -` with a prompt that ends "Use the image_generation tool once and save the raw result as <name>.png. No Python/PIL, no edits after generation." Add `-i ref.png` for a reference (same product/person on every slide). Codex PNGs have no alpha: for cut-outs either ask for a flat #00FF00 background and key it, or use the API below.
+- **Generating: GPT Image 2.5 through the API (default)** (`gpt2-image` skill, needs `OPENAI_API_KEY`, about 4-17 cents an image; say the total before a big batch): backgrounds `--model flare --quality medium --size 1536x1024` with clear negative space where the text goes. **Transparent cut-outs** need `--model sunburst --background transparent` (GPT Image 2.5). For a product shown on several slides, generate the cut-out first and pass it as `--ref` to every other shot so it stays identical. Keep one visual world (same light, grade, lens) in every prompt. Batch script: `examples/northwind/images/gen.py`.
 - Cut-outs: `section` has `cutout`; any slide takes `"overlays": [{"path": "x.png", "x": 9.0, "y": 1.2, "w": 3.0}]` (inches, LTR; mirrored in Hebrew).
 - Hebrew decks mirror photos and cut-outs so subjects face the text.
 
 **Video.** Any full-bleed photo slide can play a looping clip instead of a still: `"video": "clips/x.mp4"` on cover (image variant), statement, closing, image-text, quote (`bleed`), on `device` (the clip plays on the screen) and on the `video` archetype (`full`: full-bleed with a big line; `framed`: clip in a frame + caption and running time).
-- Where clips come from: AI video from the user's video skills (Kling, Seedance, Higgsfield: generate 5-10 s, 16:9, no text in the frame, a calm first frame), code-made motion from the motion-studio skill (titles, UI walk-throughs, data reveals), or their own footage / screen recordings.
+- Where clips come from: AI video: **Kling 4.5** (`kling-image-to-video`) by default, starting from the slide's own picture so the clip matches the deck, or any other model the user asks for: Happy Wan (`happy-wan`, cheapest, from $0.05 a second) or Seedance 2.6 (`seedance-2-prompt-engineer`, most cinematic). Generate 5-10 s, 16:9, no text in the frame, a calm first frame, a locked camera, and show the price first, code-made motion from the motion-studio skill (titles, UI walk-throughs, data reveals), or their own footage / screen recordings.
 - Fields (on the slide, or inside `"video": {"path": ...}`): `poster` (the still shown before play, in previews, PDFs and the editor; default: a frame taken at 0.5 s, or `poster_at`), `loop` (default true), `autoplay` (default true: starts with the slide, alongside the first entrance effect), `muted` (default true), `audio` (default false: the sound track is dropped).
 - The engine re-encodes every clip to H.264 (≤1080p, about 8 Mbps, `+faststart`) with ffmpeg and caches it, so a 5 s clip adds about 5 MB. Keep clips short (4-10 s); they loop.
 - Videos never mirror in Hebrew decks and never take entrance animations; the frame around them stays still while the text builds in.
@@ -108,9 +110,9 @@ For "detailed" decks use `text` (essay / columns + pull quote), `case` (challeng
 
 ## Examples
 - `examples/northwind/` — light corporate, English, all archetypes, real-data charts (+ `long-text.json`).
-- `examples/sparta-he/` — dark brand, Hebrew RTL, cinematic images and transparent cut-outs (+ `long-text.json`).
 - `examples/lumen/` — warm consumer brand built blind from a brief.
-- `examples/showcase/` — 8 complete decks across business & tech, Hebrew Israeli market, lifestyle & premium, courses & creators (each folder: brand.json + deck.json + images), plus two bilingual twins: `relay-pitch-he` (Hebrew of relay-pitch) and `beit-hapita-en` (English of beit-hapita) — same brand and images, the whole layout mirrors.
-- `examples/new-types-en/` and `examples/new-types-he/` — every business type plus video, in English (light brand) and Hebrew (dark brand, RTL); `make_assets.py` rebuilds their logos, phone screens and clips.
-- `examples/test-*/` — blind-test decks (Linear from its live website, Hebrew board deck, dark keynote with cut-outs).
+- `examples/showcase/` — 9 complete decks across business & tech, Hebrew Israeli market, lifestyle & premium, courses & creators (each folder: brand.json + deck.json + images), including two bilingual twins: `relay-pitch-he` (Hebrew of relay-pitch) and `beit-hapita-en` (English of beit-hapita) — same brand and images, the whole layout mirrors.
+- `examples/new-types-en/` — every business type plus video (light brand); `make_assets.py` rebuilds its logos, phone screen and clips (build `examples/northwind` to `test.pptx` first).
+- `examples/test-halden/` (dark launch keynote with cut-outs) and `examples/test-migdalor/` (Hebrew board deck, type only).
+- `brands/example-northwind.json` (light) and `brands/example-dark.json` (dark, with Hebrew fonts) are sample brand files.
 Rebuild any with `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`.

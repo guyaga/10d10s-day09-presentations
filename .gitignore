@@ -1,0 +1,6 @@
+*.pptx
+*_render/
+__pycache__/
+*.pyc
+.env
+examples/**/out*.pdf

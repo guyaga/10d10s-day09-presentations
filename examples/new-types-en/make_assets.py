@@ -9,7 +9,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
-HE = HERE.parent / "new-types-he"
 WF = Path(r"C:\Windows\Fonts")
 UF = Path.home() / "AppData/Local/Microsoft/Windows/Fonts"
 
@@ -147,9 +146,8 @@ def slideshow(pngs, out, hold=2.2, fade=0.6):
 
 
 if __name__ == "__main__":
-    for base in (HERE, HE):
-        (base / "images" / "logos").mkdir(parents=True, exist_ok=True)
-        (base / "clips").mkdir(exist_ok=True)
+    (HERE / "images" / "logos").mkdir(parents=True, exist_ok=True)
+    (HERE / "clips").mkdir(exist_ok=True)
     navy, coral = (11, 37, 69, 255), (228, 87, 46, 255)
     en = [("halcyon.png", "Halcyon Freight", "Manrope-wght.ttf", 120, navy, "circle", 0, False),
           ("ostra.png", "OSTRA", "BebasNeue-Regular.ttf", 170, navy, None, 18, False),
@@ -161,31 +159,12 @@ if __name__ == "__main__":
           ("arcadia.png", "Arcadia Retail", "Outfit-wght.ttf", 125, navy, None, 0, False)]
     for args in en:
         wordmark(HERE / "images" / "logos" / args[0], *args[1:])
-    ivory = (245, 243, 238, 255)
-    he = [("gilboa.png", "גלבוע תעשיות", "FbMatador-Bold.otf", 130, ivory, "tri", 0, False, True),
-          ("orchard.png", "Orchard Labs", "Sora-Bold.ttf", 120, ivory, "circle", 0, False, False),
-          ("maslul.png", "מסלול", "SecularOne-Regular.ttf", 160, ivory, None, 0, False, True),
-          ("nimbus.png", "NIMBUS", "BebasNeue-Regular.ttf", 170, ivory, None, 16, False, False),
-          ("tavor.png", "תבור פיננסים", "Rubik-Bold.ttf", 120, ivory, "bars", 0, False, True),
-          ("kesher.png", "קשר", "FbElitism-Bold.otf", 170, ivory, "diamond", 0, False, True),
-          ("atlas.png", "Atlas & Rowe", "PlayfairDisplay-Bold.ttf", 115, ivory, None, 0, False, False),
-          ("yam.png", "ים דיגיטל", "Heebo-Bold.ttf", 130, ivory, "circle", 0, False, True)]
-    for args in he:
-        wordmark(HE / "images" / "logos" / args[0], *args[1:])
     phone_ui(HERE / "images" / "phone-lane.png")
-    phone_ui(HE / "images" / "phone-course.png", rtl=True)
     nw = HERE.parent / "northwind"
     shutil.copy(nw / "images" / "truck.jpg", HERE / "images" / "truck.jpg")
     for k in ("portrait-1", "portrait-2", "portrait-3"):
         shutil.copy(nw / "images" / f"{k}.jpg", HERE / "images" / f"{k}.jpg")
-    shutil.copy(nw / "northwind-final_render" / "p05.png", HERE / "images" / "lane-report.png")
+    shutil.copy(nw / "test_render" / "p05.png", HERE / "images" / "lane-report.png")
     kenburns(nw / "images" / "truck.jpg", HERE / "clips" / "truck-push.mp4")
-    slideshow([nw / "northwind-final_render" / f"p{k}.png" for k in ("04", "05", "13")], HERE / "clips" / "lane-report.mp4")
-    tg = HERE.parent / "test-guide-he" / "images"
-    for k in ("brief.png", "present.png"):
-        shutil.copy(tg / k, HE / "images" / k)
-    enc(r"D:\podium-promo\film3d\clips\stage.mp4", HE / "clips" / "stage.mp4")
-    enc(r"D:\podium-promo\film3d\clips\war.mp4", HE / "clips" / "war.mp4")
-    enc(r"D:\podium-promo\film3d\clips\reveal.mp4", HE / "clips" / "reveal.mp4")
-    enc(r"D:\podium-promo\heroes\agents-section-he.mp4", HE / "clips" / "agents-build.mp4")
+    slideshow([nw / "test_render" / f"p{k}.png" for k in ("04", "05", "13")], HERE / "clips" / "lane-report.mp4")
     print("ok")
