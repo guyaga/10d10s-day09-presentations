@@ -12,13 +12,16 @@
   <img src="https://img.shields.io/badge/Hebrew-Full%20RTL-E8E4DD?style=flat-square&labelColor=111111" alt="Hebrew RTL">
 </p>
 
-**What it makes:** a finished, editable PowerPoint deck (.pptx) from a brief of a few lines: storyline, on-brand design, images or video, subtle animation and speaker notes, in English or right-to-left Hebrew. Every slide is rendered and checked before you get the file.
+## At a glance
 
-**What you need:**
-- Claude Code, Python 3.10+ (the install prompt adds `python-pptx pillow lxml fonttools`).
-- PowerPoint (Windows/Mac) or LibreOffice (free) to render and check the slides.
-- Optional, for generated images: **Codex CLI** on your ChatGPT plan (no extra cost) or an **OpenAI API key** with the `gpt2-image` skill (about 4-17 cents an image). Without either, decks are type-led or use your own photos.
-- Optional: ffmpeg, only for video inside slides.
+- **What it makes:** a finished, editable PowerPoint deck (.pptx) from a brief of a few lines, with storyline, on-brand design, images or video clips, animation and speaker notes, in English or right-to-left Hebrew.
+- **Good for:** sales and pitch decks; board decks in Hebrew sent as PDF; launch keynotes with a full script in the notes; webinar or lesson slides in your brand.
+- **Models and tools:** python-pptx with its own layout engine, rendered and checked in PowerPoint or LibreOffice. Optional: GPT Image 2.5 for images (Codex CLI on a ChatGPT plan, or the `gpt2-image` skill with an API key), AI video clips from Kling 4.5 or other video skills, ffmpeg for video inside slides.
+- **What you need:** Python 3.10+ (`pip install python-pptx pillow lxml fonttools`, plus `pip install pymupdf` on Mac) and PowerPoint or LibreOffice. For images, CLI first: `npm i -g @openai/codex`, then `codex login`; or `OPENAI_API_KEY` with the `gpt2-image` skill. Runs with no key: decks are then type-led or use your own photos.
+- **Cost:** free for type-only decks, your own photos or the Codex route on a ChatGPT plan; about $0.04-0.17 per generated image with the OpenAI API (the total is said before a big batch).
+- **Time:** minutes to an hour for a first deck, depending on slide count, images and the per-slide checks.
+- **Works with:** brand-kit (brand colours, fonts and logo), gpt2-image, kling, seedance, happy-wan, motion-studio.
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-day09-presentations ~/.claude/skills/podium`
 
 **Install** — paste into Claude Code:
 ```
@@ -148,3 +151,7 @@ Rebuild any example: `python engine/preview.py examples/<name>/deck.json example
 <p align="center">
   <a href="https://bestguy.ai">bestguy.ai</a> · Guy Aga © 2026
 </p>
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.

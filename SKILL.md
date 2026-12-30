@@ -116,3 +116,5 @@ For "detailed" decks use `text` (essay / columns + pull quote), `case` (challeng
 - `examples/test-halden/` (dark launch keynote with cut-outs) and `examples/test-migdalor/` (Hebrew board deck, type only).
 - `brands/example-northwind.json` (light) and `brands/example-dark.json` (dark, with Hebrew fonts) are sample brand files.
 Rebuild any with `python engine/preview.py examples/<name>/deck.json examples/<name>/out.pptx`.
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.
