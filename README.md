@@ -66,7 +66,7 @@ What used to take days or weeks of nudging text boxes and hunting for images now
 - [ ] **Claude Code** (Pro or Max subscription)
 - [ ] **Python 3** with `python-pptx pillow lxml fonttools` (the install prompt does this)
 - [ ] **PowerPoint** (Windows/Mac) or **LibreOffice** (free, any OS) to render and check slides
-- [ ] Optional: **Codex CLI** (for images on your ChatGPT plan) or an **OpenAI API key** (from the GPT Image 2 bonus)
+- [ ] Optional: **Codex CLI** (for images on your ChatGPT plan) or an **OpenAI API key** (the same key as the GPT Image 2.5 skill, `gpt2-image`)
 
 No key is needed for the engine itself.
 
